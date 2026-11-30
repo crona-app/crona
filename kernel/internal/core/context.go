@@ -37,6 +37,7 @@ type Context struct {
 	ScratchDir  string
 	Now         func() string
 	CurrentDate func() string
+	Location    func() *time.Location
 	Events      *events.Bus
 }
 
@@ -73,6 +74,7 @@ func NewContext(
 		DeviceID:                     deviceID,
 		ScratchDir:                   scratchDir,
 		Now:                          now,
+		Location:                     func() *time.Location { return time.Local },
 		Events:                       bus,
 	}
 	ctx.CurrentDate = func() string {
