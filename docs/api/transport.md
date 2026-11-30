@@ -52,4 +52,4 @@ Events are notifications, not request responses, and do not use the request `id`
 
 Call `kernel.info.get` during startup. Its result includes `protocolVersion`, runtime transport details, endpoint information, and release metadata. Refuse or degrade gracefully when the protocol is outside the client’s supported range.
 
-The current protocol is **1.6**. The canonical source files are [`shared/protocol/ipc.go`](../../shared/protocol/ipc.go), [`shared/protocol/methods.go`](../../shared/protocol/methods.go), and [`shared/protocol/version.go`](../../shared/protocol/version.go).
+The current protocol is **2.0**. The canonical source files are [`shared/protocol/ipc.go`](../../shared/protocol/ipc.go), [`shared/protocol/methods.go`](../../shared/protocol/methods.go), and [`shared/protocol/version.go`](../../shared/protocol/version.go).

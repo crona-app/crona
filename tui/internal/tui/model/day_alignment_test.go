@@ -49,7 +49,7 @@ func TestAlignmentInvalidationEvents(t *testing.T) {
 	for _, tc := range []struct {
 		event string
 		want  bool
-	}{{"session.started", false}, {"session.stopped", false}, {"timer.tick", false}, {"session.ended", true}, {"session.history_changed", true}, {"settings.changed", true}, {"issue.updated", true}, {"day.start", true}} {
+	}{{"session.started", false}, {"session.stopped", false}, {"timer.tick", false}, {"session.ended", true}, {"session.history_changed", true}, {"settings.changed", true}, {"issue.updated", true}, {"day.start", true}, {"data.reset", true}} {
 		if alignmentEventInvalidates(tc.event) != tc.want {
 			t.Fatalf("%s", tc.event)
 		}

@@ -3,6 +3,7 @@ package model
 func alignmentEventInvalidates(event string) bool {
 	switch event {
 	case "settings.changed",
+		"data.reset",
 		"issue.created",
 		"issue.updated",
 		"issue.deleted",
