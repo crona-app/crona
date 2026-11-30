@@ -335,8 +335,28 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			m.momentumBucketDetail, m.momentumBucketKey = msg.Detail, msg.Key
 		}
 		return m, nil
+	case commands.DayAlignmentLoadedMsg:
+		if msg.Generation != m.client.AlignmentGeneration() {
+			return m, nil
+		}
+		if msg.WindowDays == 1 {
+			if msg.Start != m.currentDate() || msg.End != m.currentDate() {
+				return m, nil
+			}
+			m.dailyAlignment = msg.Summary
+		} else {
+			start, end := m.reviewRange()
+			if msg.Start != start || msg.End != end {
+				return m, nil
+			}
+			m.weeklyAlignment = msg.Summary
+		}
+		if msg.Err != nil {
+			return m, m.setStatus("Load Day Alignment: "+msg.Err.Error(), true)
+		}
+		return m, nil
 	case commands.SummarySnapshotLoadedMsg:
-		if msg.Snapshot == nil || msg.Snapshot.Date != m.currentDate() {
+		if msg.Snapshot == nil || msg.Snapshot.Date != m.currentDate() || msg.Snapshot.AlignmentGeneration != m.client.AlignmentGeneration() {
 			return m, nil
 		}
 		// Keep the calendar scores already loaded, then refresh the shown month's, which
@@ -346,6 +366,16 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		if m.summarySnapshot != nil && msg.Snapshot.CalendarWork == nil {
 			msg.Snapshot.CalendarWork = m.summarySnapshot.CalendarWork
+		}
+		if m.summarySnapshot != nil {
+			for date, day := range m.summarySnapshot.CalendarAlignment {
+				if _, ok := msg.Snapshot.CalendarAlignment[date]; !ok {
+					if msg.Snapshot.CalendarAlignment == nil {
+						msg.Snapshot.CalendarAlignment = map[string]api.DayAlignmentDay{}
+					}
+					msg.Snapshot.CalendarAlignment[date] = day
+				}
+			}
 		}
 		m.summarySnapshot = msg.Snapshot
 		// A fresh snapshot means the day's work may have changed too.
@@ -357,9 +387,10 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, batchCmds(workCmd, commands.LoadSummaryCalendarScores(m.client, start, end))
 	case commands.ReviewCompareLoadedMsg:
 		start, end := m.reviewRange()
-		if msg.Start == start && msg.End == end {
+		if msg.Start == start && msg.End == end && msg.Generation == m.client.AlignmentGeneration() {
 			prev := msg.Prev
 			m.reviewScores, m.reviewPrev, m.reviewCompareRange = msg.Scores, &prev, start+".."+end
+			m.reviewAlignment = msg.Alignment
 		}
 		return m, nil
 	case commands.WorkBreakdownLoadedMsg:
@@ -369,8 +400,18 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		return m, nil
 	case commands.SummaryCalendarScoresLoadedMsg:
-		if m.summarySnapshot == nil {
+		if m.summarySnapshot == nil || msg.Generation != m.client.AlignmentGeneration() {
 			return m, nil
+		}
+		if m.summarySnapshot.CalendarAlignment == nil {
+			m.summarySnapshot.CalendarAlignment = map[string]api.DayAlignmentDay{}
+		}
+		for _, day := range msg.Alignment {
+			m.summarySnapshot.CalendarAlignment[day.Date] = day
+		}
+		m.summarySnapshot.CalendarAlignmentError = ""
+		if msg.AlignmentErr != nil {
+			m.summarySnapshot.CalendarAlignmentError = msg.AlignmentErr.Error()
 		}
 		if m.summarySnapshot.CalendarScores == nil {
 			m.summarySnapshot.CalendarScores = map[string]api.FocusScoreRangeDay{}

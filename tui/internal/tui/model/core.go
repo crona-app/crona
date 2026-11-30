@@ -149,10 +149,12 @@ type Model struct {
 	workBreakdownKey string
 	workWantKey      string
 	// reviewScores and reviewPrev fill Review's matrix for reviewCompareRange.
-	reviewScores       []api.FocusScoreRangeDay
-	reviewPrev         *types.ReviewPrev
-	reviewCompareRange string
-	dailyPlanIssueID   int64
+	reviewScores                    []api.FocusScoreRangeDay
+	reviewAlignment                 []api.DayAlignmentDay
+	dailyAlignment, weeklyAlignment *api.DayAlignmentSummary
+	reviewPrev                      *types.ReviewPrev
+	reviewCompareRange              string
+	dailyPlanIssueID                int64
 	// detailSessions are the sessions of detailSessionsIssueID, loaded when Daily's detail
 	// pane opens on an issue.
 	detailSessions               []api.SessionHistoryEntry

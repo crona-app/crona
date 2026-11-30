@@ -261,6 +261,7 @@ func LoadDailySummary(c *api.Client, date string) tea.Cmd {
 }
 
 func LoadSummarySnapshot(c *api.Client, date string) tea.Cmd {
+	gen := c.AlignmentGeneration()
 	return func() tea.Msg {
 		summary, err := c.GetDailySummary(date)
 		if err != nil {
@@ -298,9 +299,11 @@ func LoadSummarySnapshot(c *api.Client, date string) tea.Cmd {
 		if err != nil {
 			return ErrMsg{Err: err, Operation: "load summary streaks"}
 		}
-		focus, err := c.GetFocusScoreSummary(date, date)
-		if err != nil {
-			return ErrMsg{Err: err, Operation: "load summary focus score"}
+		alignment, alignmentErr := c.GetDayAlignmentSummary(date, date)
+		alignmentError := ""
+		if alignmentErr != nil {
+			alignmentError = alignmentErr.Error()
+			alignment = &api.DayAlignmentSummary{StartDate: date, EndDate: date, Status: sharedtypes.DayAlignmentNotAssessed}
 		}
 		metricsDays, err := c.GetMetricsRange(date, date)
 		if err != nil {
@@ -314,9 +317,14 @@ func LoadSummarySnapshot(c *api.Client, date string) tea.Cmd {
 		monthEnd := shiftISODate(monthStart, 40)
 		monthEnd = monthEnd[:7] + "-01"
 		monthEnd = shiftISODate(monthEnd, -1)
-		scores, err := c.GetFocusScoreRange(monthStart, monthEnd)
-		if err != nil {
-			return ErrMsg{Err: err, Operation: "load summary calendar scores"}
+		alignments, calendarErr := c.GetDayAlignmentRange(monthStart, monthEnd)
+		calendarError := ""
+		if calendarErr != nil {
+			calendarError = calendarErr.Error()
+		}
+		calendarAlignment := map[string]api.DayAlignmentDay{}
+		for _, day := range alignments {
+			calendarAlignment[day.Date] = day
 		}
 		calendarMetrics, err := c.GetMetricsRange(monthStart, monthEnd)
 		if err != nil {
@@ -326,27 +334,24 @@ func LoadSummarySnapshot(c *api.Client, date string) tea.Cmd {
 		for _, day := range calendarMetrics {
 			calendarWork[day.Date] = day.WorkedSeconds
 		}
-		calendarScores := make(map[string]api.FocusScoreRangeDay, len(scores))
-		for _, score := range scores {
-			calendarScores[score.Date] = score
-		}
+
 		updates, titles, updatesErr := loadSummaryUpdates(c, date)
 		if updatesErr != nil {
 			logger.Errorf("load summary updates: %v", updatesErr)
 		}
 		return SummarySnapshotLoadedMsg{Snapshot: &api.SummarySnapshot{
-			Date:                     date,
-			Issues:                   summary,
-			Habits:                   habits,
-			Plan:                     plan,
-			CheckIn:                  checkIn,
-			LastCheckIn:              lastCheckIn,
-			LastCheckInAt:            lastCheckInAt,
-			Rollup:                   rollup,
-			Streaks:                  streaks,
-			Focus:                    focus,
-			Metrics:                  metrics,
-			CalendarScores:           calendarScores,
+			Date:          date,
+			Issues:        summary,
+			Habits:        habits,
+			Plan:          plan,
+			CheckIn:       checkIn,
+			LastCheckIn:   lastCheckIn,
+			LastCheckInAt: lastCheckInAt,
+			Rollup:        rollup,
+			Streaks:       streaks,
+			Alignment:     alignment, AlignmentError: alignmentError, AlignmentGeneration: gen, CalendarAlignment: calendarAlignment, CalendarAlignmentError: calendarError,
+			Metrics: metrics,
+
 			CalendarWork:             calendarWork,
 			RecentUpdates:            updates,
 			UpdateTitles:             titles,
@@ -356,19 +361,17 @@ func LoadSummarySnapshot(c *api.Client, date string) tea.Cmd {
 }
 
 func LoadSummaryCalendarScores(c *api.Client, start, end string) tea.Cmd {
+	gen := c.AlignmentGeneration()
 	return func() tea.Msg {
-		scores, err := c.GetFocusScoreRange(start, end)
-		if err != nil {
-			return ErrMsg{Err: err, Operation: "load summary calendar scores"}
-		}
+		alignments, alignmentErr := c.GetDayAlignmentRange(start, end)
 		metrics, err := c.GetMetricsRange(start, end)
 		if err != nil {
 			return ErrMsg{Err: err, Operation: "load summary calendar working time"}
 		}
 		return SummaryCalendarScoresLoadedMsg{
-			Start:   start,
-			End:     end,
-			Scores:  scores,
+			Start:     start,
+			End:       end,
+			Alignment: alignments, AlignmentErr: alignmentErr, Generation: gen,
 			Metrics: metrics,
 		}
 	}
@@ -731,14 +734,7 @@ func LoadDashboardWindow(c *api.Client, start, end string) tea.Cmd {
 }
 
 func LoadFocusScore(c *api.Client, start, end string, windowDays int) tea.Cmd {
-	return func() tea.Msg {
-		summary, err := c.GetFocusScoreSummary(start, end)
-		if err != nil {
-			logger.Errorf("loadFocusScore: %v", err)
-			return ErrMsg{Err: err}
-		}
-		return FocusScoreLoadedMsg{WindowDays: windowDays, Summary: summary}
-	}
+	return LoadDayAlignment(c, start, end, windowDays)
 }
 
 func LoadGoalProgress(c *api.Client, start, end string) tea.Cmd {
@@ -825,15 +821,18 @@ func LoadWorkBreakdown(
 type ReviewCompareLoadedMsg struct {
 	Start, End string
 	Scores     []api.FocusScoreRangeDay
+	Alignment  []api.DayAlignmentDay
+	Generation uint64
 	Prev       viewtypes.ReviewPrev
 }
 
 // LoadReviewCompare loads the window's daily focus scores and the same-length window
 // before it. A failed comparison leaves the column blank rather than failing the view.
 func LoadReviewCompare(c *api.Client, start, end string) tea.Cmd {
+	gen := c.AlignmentGeneration()
 	return func() tea.Msg {
-		msg := ReviewCompareLoadedMsg{Start: start, End: end}
-		msg.Scores, _ = c.GetFocusScoreRange(start, end)
+		msg := ReviewCompareLoadedMsg{Start: start, End: end, Generation: gen}
+		msg.Alignment, _ = c.GetDayAlignmentRange(start, end)
 		first, err1 := time.Parse("2006-01-02", start)
 		last, err2 := time.Parse("2006-01-02", end)
 		if err1 != nil || err2 != nil {
@@ -844,7 +843,7 @@ func LoadReviewCompare(c *api.Client, start, end string) tea.Cmd {
 		prevStart := first.AddDate(0, 0, -days).Format("2006-01-02")
 		msg.Prev.Rollup, _ = c.GetMetricsRollup(prevStart, prevEnd)
 		msg.Prev.Window, _ = c.GetDashboardWindowSummary(prevStart, prevEnd, nil, nil, nil)
-		msg.Prev.Focus, _ = c.GetFocusScoreSummary(prevStart, prevEnd)
+		msg.Prev.Alignment, _ = c.GetDayAlignmentSummary(prevStart, prevEnd)
 		return msg
 	}
 }

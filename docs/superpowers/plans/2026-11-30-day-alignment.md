@@ -191,3 +191,7 @@ The user approved equal weighting and current-settings history, and selected pro
 ## Builder-check outcome
 
 The independent design reviewer identified ambiguous cross-day time attribution and overlap-weighted plan ratios. The spec and Tasks 2–3 now explicitly withhold both components where attribution is ambiguous, expose incomplete work data, and prohibit allocating or double-counting unknown seconds. No further user requirement was inferred from those technical fixes.
+
+## Execution amendment: protocol 2.0 only
+
+The user explicitly removed the older-daemon compatibility requirement during execution. Do not implement version probing, compatibility fallbacks, or unsupported-daemon UI. The new TUI requires protocol 2.0 and calls alignment methods directly. RPC failures use normal error presentation. This amendment overrides older-daemon steps above.

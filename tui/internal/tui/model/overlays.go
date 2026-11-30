@@ -10,6 +10,7 @@ import (
 	helperpkg "crona.work/tui/internal/tui/helpers"
 	overlaypkg "crona.work/tui/internal/tui/overlays"
 	selectionpkg "crona.work/tui/internal/tui/selection"
+	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -212,6 +213,17 @@ func (m Model) applyDispatchEventState(state dispatchpkg.EventState) Model {
 }
 
 func (m Model) handleKernelEvent(event api.KernelEvent) (Model, tea.Cmd) {
+	if strings.Contains(event.Type, "settings") || strings.Contains(event.Type, "session") || strings.Contains(event.Type, "issue") || strings.Contains(event.Type, "day.") {
+		m.client.InvalidateAlignment()
+		m.dailyAlignment = nil
+		m.weeklyAlignment = nil
+		m.reviewAlignment = nil
+		m.reviewCompareRange = ""
+		if m.summarySnapshot != nil {
+			m.summarySnapshot.CalendarAlignment = nil
+			m.summarySnapshot.Alignment = nil
+		}
+	}
 	state, cmd := dispatchpkg.HandleEvent(m.dispatchEventState(), dispatchpkg.EventDeps{
 		LoadSummarySnapshot: func(date string) tea.Cmd { return commands.LoadSummarySnapshot(m.client, date) },
 		LoadIssueSessions:   func(id int64) tea.Cmd { return commands.LoadIssueSessions(m.client, id) },

@@ -148,6 +148,7 @@ func (m Model) viewContentState(
 		DailyStreaks:          m.dailyStreaks,
 		DashboardWindow:       m.dashboardWindow,
 		DailyFocusScore:       m.dailyFocusScore,
+		DailyAlignment:        m.dailyAlignment, WeeklyAlignment: m.weeklyAlignment, ReviewAlignment: m.reviewAlignment,
 		WeeklyFocusScore:      m.weeklyFocusScore,
 		GoalProgress:          m.goalProgress,
 		ExportAssets:          m.exportAssets,

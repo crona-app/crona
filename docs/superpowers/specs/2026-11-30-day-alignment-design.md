@@ -117,3 +117,7 @@ Test formulas and missing-vs-zero states; break-log invariance; same work split 
 ## Builder review
 
 A fresh reviewer checked the design against the code. Two gaps were resolved as builder decisions: ambiguous cross-day unlocated work and overlapping recordings invalidate both percentages, not just rhythm, on affected days. No arbitrary time allocation or double-counted plan percentage is permitted. These cases have explicit tests in the plan.
+
+## Execution amendment: protocol 2.0 only
+
+The user explicitly removed the older-daemon compatibility requirement during execution. Do not implement version probing, compatibility fallbacks, or unsupported-daemon UI. The new TUI requires protocol 2.0 and calls alignment methods directly. RPC failures use normal error presentation. This amendment overrides older-daemon steps above.

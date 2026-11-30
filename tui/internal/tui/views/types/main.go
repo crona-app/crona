@@ -115,28 +115,30 @@ type ContentState struct {
 	DailyWorkPath        []uistate.WorkCrumb
 	// DailyIssueIndices and DailyHabitIndices are the model's text-filtered raw indices into
 	// DailyIssues and DueHabits; the pane cursors are positions in these lists.
-	DailyIssueIndices     []int
-	DailyHabitIndices     []int
-	Habits                []api.Habit
-	AllIssues             []api.IssueWithMeta
-	DefaultIssues         []api.IssueWithMeta
-	DueHabits             []api.HabitDailyItem
-	MomentumCards         []api.MomentumCard
-	DailySummary          *api.DailyIssueSummary
-	SummarySnapshot       *api.SummarySnapshot
-	DailyPlan             *api.DailyPlan
-	DailyCheckIn          *api.DailyCheckIn
-	MetricsRange          []api.DailyMetricsDay
-	MetricsRollup         *api.MetricsRollup
-	RollupMetricsRange    []api.DailyMetricsDay
-	RollupMetricsRollup   *api.MetricsRollup
-	MomentumMetricsRange  []api.DailyMetricsDay
-	MomentumMetricsRollup *api.MetricsRollup
-	Streaks               *api.StreakSummary
-	DailyStreaks          *api.StreakSummary
-	DashboardWindow       *api.DashboardWindowSummary
-	DailyFocusScore       *api.FocusScoreSummary
-	WeeklyFocusScore      *api.FocusScoreSummary
+	DailyIssueIndices               []int
+	DailyHabitIndices               []int
+	Habits                          []api.Habit
+	AllIssues                       []api.IssueWithMeta
+	DefaultIssues                   []api.IssueWithMeta
+	DueHabits                       []api.HabitDailyItem
+	MomentumCards                   []api.MomentumCard
+	DailySummary                    *api.DailyIssueSummary
+	SummarySnapshot                 *api.SummarySnapshot
+	DailyPlan                       *api.DailyPlan
+	DailyCheckIn                    *api.DailyCheckIn
+	MetricsRange                    []api.DailyMetricsDay
+	MetricsRollup                   *api.MetricsRollup
+	RollupMetricsRange              []api.DailyMetricsDay
+	RollupMetricsRollup             *api.MetricsRollup
+	MomentumMetricsRange            []api.DailyMetricsDay
+	MomentumMetricsRollup           *api.MetricsRollup
+	Streaks                         *api.StreakSummary
+	DailyStreaks                    *api.StreakSummary
+	DashboardWindow                 *api.DashboardWindowSummary
+	DailyAlignment, WeeklyAlignment *api.DayAlignmentSummary
+	ReviewAlignment                 []api.DayAlignmentDay
+	DailyFocusScore                 *api.FocusScoreSummary
+	WeeklyFocusScore                *api.FocusScoreSummary
 	// ReviewScores are the window's focus scores by day; ReviewPrev is the window of the
 	// same length just before it, for Review's comparison column.
 	ReviewScores  []api.FocusScoreRangeDay
@@ -185,7 +187,8 @@ func (s ContentState) AwayDates() []string {
 
 // ReviewPrev is the window before Review's: its totals, plan and focus score.
 type ReviewPrev struct {
-	Rollup *api.MetricsRollup
-	Window *api.DashboardWindowSummary
-	Focus  *api.FocusScoreSummary
+	Alignment *api.DayAlignmentSummary
+	Rollup    *api.MetricsRollup
+	Window    *api.DashboardWindowSummary
+	Focus     *api.FocusScoreSummary
 }

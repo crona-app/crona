@@ -73,10 +73,13 @@ type StreaksLoadedMsg struct{ Streaks *api.StreakSummary }
 type DailyStreaksLoadedMsg struct{ Streaks *api.StreakSummary }
 type SummarySnapshotLoadedMsg struct{ Snapshot *api.SummarySnapshot }
 type SummaryCalendarScoresLoadedMsg struct {
-	Start   string
-	End     string
-	Scores  []api.FocusScoreRangeDay
-	Metrics []api.DailyMetricsDay
+	Alignment    []api.DayAlignmentDay
+	AlignmentErr error
+	Generation   uint64
+	Start        string
+	End          string
+	Scores       []api.FocusScoreRangeDay
+	Metrics      []api.DailyMetricsDay
 }
 type DashboardWindowLoadedMsg struct{ Summary *api.DashboardWindowSummary }
 type FocusScoreLoadedMsg struct {
