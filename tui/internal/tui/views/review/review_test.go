@@ -83,15 +83,18 @@ func plain(s string) string { return ansi.Strip(s) }
 
 func TestDashboardSections(t *testing.T) {
 	state := reviewState(200, 50)
-	state.WorkBreakdown = &api.TimeDistributionSummary{TotalSeconds: 7200, Rows: []api.TimeDistributionRow{
-		{Key: "repo:1", Label: "OSS", WorkedSeconds: 3600, Percent: 50},
-		{Key: "repo:2", Label: "Work", WorkedSeconds: 3600, Percent: 50},
-	}}
+	state.WorkBreakdown = &api.TimeDistributionSummary{
+		TotalSeconds: 7200,
+		Rows: []api.TimeDistributionRow{
+			{Key: "repo:1", Label: "OSS", WorkedSeconds: 3600, Percent: 50},
+			{Key: "repo:2", Label: "Work", WorkedSeconds: 3600, Percent: 50},
+		},
+	}
 	out := plain(Render(types.Theme{}, state))
 	for _, want := range []string{
 		"Thu 8 Oct – Wed 14 Oct · 7 days",
-		"Worked 17h", "Focus 72", "Plan 22/27", "Mood 3.8", "Energy 3.4", "Sleep 7h06m",
-		"─ Wellbeing ", "Mood · avg 2.5", "Energy · avg 3 · Wed 14 3", "┄ window average", "─ Work · avg 5h · Wed 14 8h", "● hours worked", "● focus",
+		"Worked 17h", "Alignment 72", "Plan 22/27", "Mood 3.8", "Energy 3.4", "Sleep 7h06m",
+		"─ Wellbeing ", "Mood · avg 2.5", "Energy · avg 3 · Wed 14 3", "┄ window average", "─ Work · avg 5h · Wed 14 8h", "● hours worked", "● alignment",
 		"Thu 8", "▸Wed 14", "▸ Wed 14 Oct · mood 2 · energy 3", "plan 4/5",
 		"─ Risk ", "20 LOW", "easing ◀│▶ raising", "+30 Break debt",
 		"[b] group", "OSS", "─ Plan ", "22/27 done",
@@ -110,17 +113,27 @@ func TestDashboardComparesWithPreviousWindow(t *testing.T) {
 	state := reviewState(200, 50)
 	mood := 3.0
 	state.ReviewPrev = &types.ReviewPrev{
-		Rollup: &api.MetricsRollup{Days: 7, CheckInDays: 6, WorkedSeconds: 20 * 3600, SessionCount: 9, AverageMood: &mood},
-		Focus:  &api.FocusScoreSummary{Score: 60, SessionCount: 9},
+		Rollup: &api.MetricsRollup{
+			Days:          7,
+			CheckInDays:   6,
+			WorkedSeconds: 20 * 3600,
+			SessionCount:  9,
+			AverageMood:   &mood,
+		},
+		Focus: &api.FocusScoreSummary{Score: 60, SessionCount: 9},
 	}
 	out := plain(Render(types.Theme{}, state))
-	for _, want := range []string{"Focus 72 ▲ 12", "Worked 17h ▼ 3h", "Mood 3.8 ▲ 0.8"} {
+	for _, want := range []string{"Alignment 72 ▲ 12", "Worked 17h ▼ 3h", "Mood 3.8 ▲ 0.8"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("expected %q:\n%s", want, out)
 		}
 	}
-	state.ReviewPrev = &types.ReviewPrev{Rollup: &api.MetricsRollup{Days: 7}, Focus: &api.FocusScoreSummary{}}
-	if out := plain(Render(types.Theme{}, state)); strings.Contains(out, "Worked 17h ▼") || strings.Contains(out, "Focus 72 ▲") {
+	state.ReviewPrev = &types.ReviewPrev{
+		Rollup: &api.MetricsRollup{Days: 7},
+		Focus:  &api.FocusScoreSummary{},
+	}
+	if out := plain(Render(types.Theme{}, state)); strings.Contains(out, "Worked 17h ▼") ||
+		strings.Contains(out, "Alignment 72 ▲") {
 		t.Fatalf("change shown without previous data:\n%s", out)
 	}
 }
@@ -137,7 +150,8 @@ func TestLongWindowKeepsDailyPoints(t *testing.T) {
 	state := reviewState(200, 50)
 	state.ReviewWindowDays = 30
 	out := plain(Render(types.Theme{}, state))
-	if !strings.Contains(out, "30 days") || !strings.Contains(out, "▸Oct 14") || !strings.Contains(out, "3-day average") {
+	if !strings.Contains(out, "30 days") || !strings.Contains(out, "▸Oct 14") ||
+		!strings.Contains(out, "3-day average") {
 		t.Fatalf("expected a daily axis with month labels:\n%s", out)
 	}
 }
@@ -163,7 +177,11 @@ func TestAwayDatesDoNotChangeReviewMetrics(t *testing.T) {
 	away := collectSeries(state)
 	equal := func(a, b float64) bool { return a == b || math.IsNaN(a) && math.IsNaN(b) }
 	for i, values := range [][]float64{normal.mood, normal.energy, normal.sleep, normal.worked, normal.focus} {
-		if !slices.EqualFunc(values, [][]float64{away.mood, away.energy, away.sleep, away.worked, away.focus}[i], equal) {
+		if !slices.EqualFunc(
+			values,
+			[][]float64{away.mood, away.energy, away.sleep, away.worked, away.focus}[i],
+			equal,
+		) {
 			t.Fatalf("metric %d changed on away dates", i)
 		}
 	}
@@ -201,7 +219,13 @@ func TestRenderExactSize(t *testing.T) {
 func TestEstimateDriftInWords(t *testing.T) {
 	cases := map[string]string{"over": "ran 39% high", "under": "ran 39% low", "balanced": "held"}
 	for bias, want := range cases {
-		got := estimateDrift(&api.GoalProgressSummary{EstimatedItems: 3, AverageDeltaPercent: -39, EstimateBias: bias})
+		got := estimateDrift(
+			&api.GoalProgressSummary{
+				EstimatedItems:      3,
+				AverageDeltaPercent: -39,
+				EstimateBias:        bias,
+			},
+		)
 		if !strings.Contains(got, want) || !strings.Contains(got, "3 compared issues") {
 			t.Fatalf("%s: %q lacks %q", bias, got, want)
 		}
@@ -227,7 +251,8 @@ func TestAwayStripKeepsReviewChartsInPlace(t *testing.T) {
 			t.Fatalf("width %d: missing recovery strip", width)
 		}
 		for i, line := range normal {
-			if strings.Contains(line, "─ Wellbeing ") && !strings.Contains(marked[i], "─ Wellbeing ") {
+			if strings.Contains(line, "─ Wellbeing ") &&
+				!strings.Contains(marked[i], "─ Wellbeing ") {
 				t.Fatalf("width %d: away strip moved the charts", width)
 			}
 		}

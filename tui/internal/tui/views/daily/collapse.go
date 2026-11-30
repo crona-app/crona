@@ -66,6 +66,8 @@ func scoreSelection(state types.ContentState) viewcalendar.ScoreSelection {
 		selection.AwayDates = state.Settings.AwayDates
 	}
 	if state.SummarySnapshot != nil {
+		selection.Alignment = state.SummarySnapshot.CalendarAlignment
+		selection.AlignmentError = state.SummarySnapshot.CalendarAlignmentError
 		selection.Scores = state.SummarySnapshot.CalendarScores
 		selection.WorkedSeconds = state.SummarySnapshot.CalendarWork
 	}

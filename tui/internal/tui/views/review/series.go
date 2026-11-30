@@ -54,6 +54,10 @@ func collectSeries(state types.ContentState) daySeries {
 	for _, day := range state.ReviewScores {
 		scores[day.Date] = day
 	}
+	alignment := map[string]api.DayAlignmentDay{}
+	for _, d := range state.ReviewAlignment {
+		alignment[d.Date] = d
+	}
 	nan := math.NaN()
 	for t := first; !t.After(last); t = t.AddDate(0, 0, 1) {
 		date := t.Format(time.DateOnly)
@@ -69,12 +73,30 @@ func collectSeries(state types.ContentState) daySeries {
 			}
 		}
 		focus := nan
-		if score := scores[date]; score.HasData {
+		if state.ReviewAlignment != nil {
+			if day := alignment[date]; day.Status == sharedtypes.DayAlignmentAssessed &&
+				day.Score != nil {
+				focus = float64(*day.Score)
+			}
+		} else if score := scores[date]; score.HasData {
 			focus = float64(score.Score)
 		}
-		s.away = append(s.away, viewruntime.HistoricalAwayDate(state.Settings, date) || date == state.HistoricalAwayDate)
+		s.away = append(
+			s.away,
+			viewruntime.HistoricalAwayDate(state.Settings, date) ||
+				date == state.HistoricalAwayDate,
+		)
 		s.days = append(s.days, t)
-		s.mood, s.energy, s.sleep = append(s.mood, mood), append(s.energy, energy), append(s.sleep, sleep)
+		s.mood, s.energy, s.sleep = append(
+			s.mood,
+			mood,
+		), append(
+			s.energy,
+			energy,
+		), append(
+			s.sleep,
+			sleep,
+		)
 		s.focus = append(s.focus, focus)
 		s.worked = append(s.worked, hours(day.WorkedSeconds))
 		s.done = append(s.done, plans[date].CompletedCount)
@@ -101,7 +123,7 @@ func metricsFor(theme types.Theme) metricSet {
 		energy: metric{"energy", theme.ColorYellow, rating},
 		sleep:  metric{"sleep", theme.ColorBlue, helperpkg.FormatCompactDurationHours},
 		worked: metric{"worked", theme.ColorCyan, helperpkg.FormatCompactDurationHours},
-		focus:  metric{"focus", theme.ColorLavender, whole},
+		focus:  metric{"alignment", theme.ColorLavender, whole},
 	}
 }
 

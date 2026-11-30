@@ -40,12 +40,17 @@ func DayLines(theme types.Theme, state types.ContentState, width int) []string {
 	lines = append(lines, WorkLines(theme, state, width,
 		state.DailyDetailFocus && state.DailyDetailSummary && !state.DailyPlanSelect)...)
 	lines = append(lines, "")
-	lines = append(lines, renderWellbeing(theme, snapshot.CheckIn, snapshot.Rollup, state.Settings, width)...)
+	lines = append(
+		lines,
+		renderWellbeing(theme, snapshot.CheckIn, snapshot.Rollup, state.Settings, width)...)
 	latestDate, latestAt := snapshot.LastCheckIn, snapshot.LastCheckInAt
-	if snapshot.CheckIn != nil && (snapshot.CheckIn.Date > latestDate || (snapshot.CheckIn.Date == latestDate && latestAt == "")) {
+	if snapshot.CheckIn != nil &&
+		(snapshot.CheckIn.Date > latestDate || (snapshot.CheckIn.Date == latestDate && latestAt == "")) {
 		latestDate, latestAt = snapshot.CheckIn.Date, snapshot.CheckIn.CreatedAt
 	}
-	lines = append(lines, lastCheckInLine(theme, latestDate, latestAt, state.Settings, time.Now(), width)...)
+	lines = append(
+		lines,
+		lastCheckInLine(theme, latestDate, latestAt, state.Settings, time.Now(), width)...)
 	lines = append(lines, "")
 	return append(lines, renderMomentum(theme, state, snapshot.Streaks, width)...)
 }
@@ -62,6 +67,9 @@ func Row(theme types.Theme, label, value string, width int) string {
 // renderVitals is the day at a glance: four gauges in one row, each naming its state under
 // it, then the focus facts the gauges can't show on one line.
 func renderVitals(theme types.Theme, snapshot *api.SummarySnapshot, width int) []string {
+	if snapshot != nil && snapshot.Alignment != nil {
+		return renderAlignmentVitals(theme, snapshot, width)
+	}
 	if snapshot == nil || snapshot.Focus == nil || snapshot.Metrics == nil {
 		return []string{theme.StyleDim.Render("Focus stats unavailable.")}
 	}
@@ -80,7 +88,9 @@ func renderVitals(theme types.Theme, snapshot *api.SummarySnapshot, width int) [
 	gauges := []gauge{
 		{
 			label: "Score", value: fmt.Sprintf("%d", focus.Score),
-			trend:    lipgloss.NewStyle().Foreground(focusColor(theme, focus.Level)).Render(focusLevelWord(focus.Level)),
+			trend: lipgloss.NewStyle().
+				Foreground(focusColor(theme, focus.Level)).
+				Render(focusLevelWord(focus.Level)),
 			fraction: float64(focus.Score) / 100, color: focusColor(theme, focus.Level),
 		},
 		{
@@ -96,28 +106,56 @@ func renderVitals(theme types.Theme, snapshot *api.SummarySnapshot, width int) [
 
 // focusFacts is the line under the gauges: time to go, sessions, rest, and the advice behind
 // the score when there is any. A narrow pane wraps it between facts, never inside one.
-func focusFacts(theme types.Theme, focus *sharedtypes.FocusScoreSummary, metrics *api.DailyMetricsDay, width int) []string {
+func focusFacts(
+	theme types.Theme,
+	focus *sharedtypes.FocusScoreSummary,
+	metrics *api.DailyMetricsDay,
+	width int,
+) []string {
 	duration := helperpkg.FormatCompactDurationSeconds
 	sep := theme.StyleDim.Render(" · ")
 	var parts []string
 	if target := focus.TargetWorkedSeconds; target > 0 {
 		switch over := metrics.WorkedSeconds - target; {
 		case over > 0:
-			parts = append(parts, lipgloss.NewStyle().Foreground(theme.ColorOrange).Render("+"+duration(over)+" over"))
+			parts = append(
+				parts,
+				lipgloss.NewStyle().
+					Foreground(theme.ColorOrange).
+					Render("+"+duration(over)+" over"),
+			)
 		case over == 0:
-			parts = append(parts, lipgloss.NewStyle().Foreground(theme.ColorGreen).Render("target met"))
+			parts = append(
+				parts,
+				lipgloss.NewStyle().Foreground(theme.ColorGreen).Render("target met"),
+			)
 		default:
-			parts = append(parts, theme.StyleDim.Render("to go ")+theme.StyleNormal.Render(duration(-over)))
+			parts = append(
+				parts,
+				theme.StyleDim.Render("to go ")+theme.StyleNormal.Render(duration(-over)),
+			)
 		}
 	}
-	sessions := theme.StyleNormal.Render(fmt.Sprint(metrics.SessionCount)) + theme.StyleDim.Render(plural(metrics.SessionCount, " session", " sessions"))
+	sessions := theme.StyleNormal.Render(
+		fmt.Sprint(metrics.SessionCount),
+	) + theme.StyleDim.Render(
+		plural(metrics.SessionCount, " session", " sessions"),
+	)
 	if metrics.SessionCount > 0 {
-		sessions += theme.StyleDim.Render(", avg ") + theme.StyleNormal.Render(duration(metrics.WorkedSeconds/metrics.SessionCount))
+		sessions += theme.StyleDim.Render(
+			", avg ",
+		) + theme.StyleNormal.Render(
+			duration(metrics.WorkedSeconds/metrics.SessionCount),
+		)
 	}
 	parts = append(parts, sessions)
 	rest := theme.StyleDim.Render("rest ") + theme.StyleNormal.Render(duration(metrics.RestSeconds))
 	if metrics.RestSeconds == 0 && metrics.WorkedSeconds >= 45*60 {
-		rest = theme.StyleDim.Render("rest ") + lipgloss.NewStyle().Foreground(theme.ColorOrange).Render(duration(0))
+		rest = theme.StyleDim.Render(
+			"rest ",
+		) + lipgloss.NewStyle().
+			Foreground(theme.ColorOrange).
+			Render(duration(0))
 	}
 	parts = append(parts, rest)
 	if hint := focusHint(focus.Reason); hint != "" {
@@ -161,7 +199,11 @@ func plural(n int, one, many string) string {
 
 // issuesGauge counts the day's done issues, the committed plan's when there is one, and
 // names the plan's state under it.
-func issuesGauge(theme types.Theme, plan *sharedtypes.DailyPlan, metrics *api.DailyMetricsDay) gauge {
+func issuesGauge(
+	theme types.Theme,
+	plan *sharedtypes.DailyPlan,
+	metrics *api.DailyMetricsDay,
+) gauge {
 	done, total := metrics.CompletedIssues, metrics.TotalIssues
 	status := ""
 	if plan != nil && strings.TrimSpace(plan.Date) != "" {
@@ -188,7 +230,9 @@ func habitsGauge(theme types.Theme, metrics *api.DailyMetricsDay) gauge {
 	g.color = doneColor(theme, g.fraction)
 	switch left := due - done - failed; {
 	case failed > 0:
-		g.trend = lipgloss.NewStyle().Foreground(theme.ColorOrange).Render(fmt.Sprintf("%d failed", failed))
+		g.trend = lipgloss.NewStyle().
+			Foreground(theme.ColorOrange).
+			Render(fmt.Sprintf("%d failed", failed))
 	case left > 0:
 		g.trend = theme.StyleDim.Render(fmt.Sprintf("%d left", left))
 	default:
@@ -363,7 +407,13 @@ func doneColor(theme types.Theme, fraction float64) lipgloss.Color {
 	return theme.ColorLavender
 }
 
-func outcome(theme types.Theme, glyph string, count int, label string, color lipgloss.Color) string {
+func outcome(
+	theme types.Theme,
+	glyph string,
+	count int,
+	label string,
+	color lipgloss.Color,
+) string {
 	text := fmt.Sprintf("%s %d %s", glyph, count, label)
 	if count == 0 {
 		return theme.StyleDim.Render(text)
@@ -417,7 +467,10 @@ func PlanItems(snapshot *api.SummarySnapshot, all []api.IssueWithMeta) []PlanIte
 		}
 		items = append(items, PlanItem{Entry: entry, Title: title})
 	}
-	sort.SliceStable(items, func(i, j int) bool { return items[i].Entry.FailScore > items[j].Entry.FailScore })
+	sort.SliceStable(
+		items,
+		func(i, j int) bool { return items[i].Entry.FailScore > items[j].Entry.FailScore },
+	)
 	return items
 }
 
@@ -488,11 +541,20 @@ func planRow(theme types.Theme, item PlanItem) string {
 	if entry.Penalty != nil && entry.Penalty.Contribution != nil {
 		why += fmt.Sprintf(" · %.0f%%", entry.Penalty.Contribution.AccountabilityPct*100)
 	}
-	return mark + item.Title + theme.StyleDim.Render(" · ") + lipgloss.NewStyle().Foreground(color).Render(why)
+	return mark + item.Title + theme.StyleDim.Render(
+		" · ",
+	) + lipgloss.NewStyle().
+		Foreground(color).
+		Render(why)
 }
 
 // CheckInLines renders one check-in with the same wellbeing gauges used in the day summary.
-func CheckInLines(theme types.Theme, checkIn *sharedtypes.DailyCheckIn, settings *sharedtypes.CoreSettings, width int) []string {
+func CheckInLines(
+	theme types.Theme,
+	checkIn *sharedtypes.DailyCheckIn,
+	settings *sharedtypes.CoreSettings,
+	width int,
+) []string {
 	return renderWellbeing(theme, checkIn, nil, settings, width)
 }
 
@@ -558,7 +620,14 @@ func renderWellbeing(
 			label: "Sleep", value: helperpkg.FormatCompactDurationHours(*checkIn.SleepHours),
 			fraction: minutes / float64(sleepTarget),
 			color:    targetColor(theme, minutes/float64(sleepTarget)),
-			trend:    trend(theme, *checkIn.SleepHours, avgSleep, 0.25, true, helperpkg.FormatCompactDurationHours),
+			trend: trend(
+				theme,
+				*checkIn.SleepHours,
+				avgSleep,
+				0.25,
+				true,
+				helperpkg.FormatCompactDurationHours,
+			),
 		})
 	}
 	if checkIn.ScreenTimeMinutes != nil {
@@ -590,7 +659,15 @@ func renderWellbeing(
 		lines = append(lines, "")
 		label, quote := "Notes", "❝ "
 		for _, line := range strings.Split(ansi.Wordwrap(strings.TrimSpace(*checkIn.Notes), max(1, width-labelWidth-2), ""), "\n") {
-			lines = append(lines, Row(theme, label, theme.StyleDim.Render(quote)+theme.StyleDim.Italic(true).Render(line), width))
+			lines = append(
+				lines,
+				Row(
+					theme,
+					label,
+					theme.StyleDim.Render(quote)+theme.StyleDim.Italic(true).Render(line),
+					width,
+				),
+			)
 			label, quote = "", "  "
 		}
 	}
@@ -602,7 +679,11 @@ func renderWellbeing(
 // score needs next. Parts drop from the right to fit width; "" until the summary loads.
 func DayLine(theme types.Theme, state types.ContentState, width int) string {
 	snapshot := state.SummarySnapshot
-	if snapshot == nil || snapshot.Date != state.SummaryDate || snapshot.Focus == nil || snapshot.Metrics == nil {
+	if snapshot != nil && snapshot.Date == state.SummaryDate && snapshot.Alignment != nil {
+		return alignmentDayLine(theme, snapshot, width)
+	}
+	if snapshot == nil || snapshot.Date != state.SummaryDate || snapshot.Focus == nil ||
+		snapshot.Metrics == nil {
 		return ""
 	}
 	duration := helperpkg.FormatCompactDurationSeconds
@@ -610,7 +691,9 @@ func DayLine(theme types.Theme, state types.ContentState, width int) string {
 	part := func(label, value string) string {
 		return theme.StyleDim.Render(label+" ") + value
 	}
-	level := lipgloss.NewStyle().Foreground(focusColor(theme, focus.Level)).Render(focusLevelWord(focus.Level))
+	level := lipgloss.NewStyle().
+		Foreground(focusColor(theme, focus.Level)).
+		Render(focusLevelWord(focus.Level))
 	worked := duration(metrics.WorkedSeconds)
 	if focus.TargetWorkedSeconds > 0 {
 		worked += theme.StyleDim.Render("/" + duration(focus.TargetWorkedSeconds))
@@ -620,7 +703,10 @@ func DayLine(theme types.Theme, state types.ContentState, width int) string {
 		part("Worked", worked),
 	}
 	if c := state.DailyCheckIn; c != nil && c.Date != "" {
-		parts = append(parts, part("Mood", fmt.Sprint(c.Mood))+" "+part("Energy", fmt.Sprint(c.Energy)))
+		parts = append(
+			parts,
+			part("Mood", fmt.Sprint(c.Mood))+" "+part("Energy", fmt.Sprint(c.Energy)),
+		)
 	}
 	if plan := snapshot.Plan; plan != nil && plan.Summary.HighRiskIssueCount > 0 {
 		parts = append(parts, lipgloss.NewStyle().Foreground(theme.ColorOrange).Render(
@@ -643,7 +729,8 @@ func DayLine(theme types.Theme, state types.ContentState, width int) string {
 // plan the issues due that day.
 func plannedStatusCounts(state types.ContentState) map[string]int {
 	counts := map[string]int{}
-	if snapshot := state.SummarySnapshot; snapshot != nil && snapshot.Plan != nil && len(snapshot.Plan.Entries) > 0 {
+	if snapshot := state.SummarySnapshot; snapshot != nil && snapshot.Plan != nil &&
+		len(snapshot.Plan.Entries) > 0 {
 		statuses := make(map[int64]string, len(state.AllIssues))
 		for _, issue := range state.AllIssues {
 			statuses[issue.ID] = string(issue.Status)
@@ -704,7 +791,14 @@ func scaleColor(theme types.Theme, value int) lipgloss.Color {
 // trend compares today with the 7-day average: an arrow for the direction, green when it
 // moved the good way, red when the bad way, then the average, dim. Within tolerance it shows
 // only the average.
-func trend(theme types.Theme, today float64, average *float64, tolerance float64, higherIsBetter bool, format func(float64) string) string {
+func trend(
+	theme types.Theme,
+	today float64,
+	average *float64,
+	tolerance float64,
+	higherIsBetter bool,
+	format func(float64) string,
+) string {
 	if average == nil {
 		return ""
 	}
@@ -740,7 +834,13 @@ func limitColor(theme types.Theme, left, limit int) lipgloss.Color {
 }
 
 // lastCheckInLine names the latest check-in and how long ago it was; empty when there is none.
-func lastCheckInLine(theme types.Theme, date, createdAt string, settings *sharedtypes.CoreSettings, now time.Time, width int) []string {
+func lastCheckInLine(
+	theme types.Theme,
+	date, createdAt string,
+	settings *sharedtypes.CoreSettings,
+	now time.Time,
+	width int,
+) []string {
 	day, err := time.Parse(time.DateOnly, date)
 	if err != nil {
 		return nil
@@ -774,7 +874,8 @@ var workGroupNames = map[string][2]string{
 	"tag": {"Tag", "tags"}, "segment_type": {"Segment", "segment types"},
 }
 
-// WorkLines is where the day's (or Review's window's) worked time went, grouped by repo, stream, issue, tag or
+// WorkLines is where the day's (or Review's window's) worked time went, grouped by repo, stream,
+// issue, tag or
 // segment (b cycles). With its rows selected (B) enter opens a repo's streams or a stream's
 // issues and esc steps back; at rest it shows the top five.
 // keys shows the b/B hints in the title, for when the section takes them.
@@ -849,7 +950,12 @@ func WorkBody(theme types.Theme, state types.ContentState, width int) []string {
 	if len(rows) == 1 {
 		noun = strings.ToLower(names[0])
 	}
-	foot := fmt.Sprintf("%d %s · %s", len(rows), noun, helperpkg.FormatCompactDurationSeconds(summary.TotalSeconds))
+	foot := fmt.Sprintf(
+		"%d %s · %s",
+		len(rows),
+		noun,
+		helperpkg.FormatCompactDurationSeconds(summary.TotalSeconds),
+	)
 	if !selecting && len(rows) > end {
 		foot = fmt.Sprintf("+%d more · ", len(rows)-end) + foot
 	}
@@ -867,8 +973,14 @@ func WorkHeading(theme types.Theme, state types.ContentState, group string, widt
 		for _, crumb := range state.DailyWorkPath {
 			parts = append(parts, crumb.Label)
 		}
-		parts = append(parts, theme.StyleHeader.Render(cases.Title(language.Und).String(workGroupNames[group][1])))
-		return viewhelpers.TruncateANSI("  "+strings.Join(parts, theme.StyleDim.Render(" › ")), width)
+		parts = append(
+			parts,
+			theme.StyleHeader.Render(cases.Title(language.Und).String(workGroupNames[group][1])),
+		)
+		return viewhelpers.TruncateANSI(
+			"  "+strings.Join(parts, theme.StyleDim.Render(" › ")),
+			width,
+		)
 	}
 	chips := make([]string, 0, len(uistate.WorkGroups))
 	for _, candidate := range uistate.WorkGroups {

@@ -46,8 +46,14 @@ func chartLines(theme types.Theme, s daySeries, m metricSet, width, height int) 
 	worked := m.worked
 	worked.name = "work"
 	workTitle := strings.TrimSpace(laneHeading(theme, lane{metric: worked, values: s.worked}, s))
-	lines = append(lines, rule(theme, workTitle, legend(theme,
-		legendItem{"hours worked", m.worked.color}, legendItem{"focus 0–100", m.focus.color}), width))
+	lines = append(lines, rule(theme, workTitle, legend(
+		theme,
+		legendItem{
+			"hours worked",
+			m.worked.color,
+		},
+		legendItem{"alignment 0–100", m.focus.color},
+	), width))
 	lines = append(lines, workChart(theme, s, m, width, workRows)...)
 	lines = append(lines, dateAxis(theme, s, width), readout(theme, s, m))
 	for i := range lines {
@@ -64,7 +70,11 @@ type lane struct {
 }
 
 func wellbeingChart(theme types.Theme, s daySeries, m metricSet, width, rows int) []string {
-	lanes := []lane{{m.mood, s.mood, ratingLo, ratingHi}, {m.energy, s.energy, ratingLo, ratingHi}, {m.sleep, s.sleep, sleepLo, sleepHi}}
+	lanes := []lane{
+		{m.mood, s.mood, ratingLo, ratingHi},
+		{m.energy, s.energy, ratingLo, ratingHi},
+		{m.sleep, s.sleep, sleepLo, sleepHi},
+	}
 	laneRows := max(2, (rows-len(lanes))/len(lanes))
 	lines := make([]string, 0, rows)
 	for _, l := range lanes {
@@ -83,7 +93,10 @@ func laneHeading(theme types.Theme, l lane, s daySeries) string {
 		parts = append(parts, theme.StyleDim.Render("none logged"))
 	}
 	if i := s.selected; i >= 0 && !math.IsNaN(l.values[i]) {
-		parts = append(parts, theme.StyleDim.Render(s.days[i].Format(shortDayFormat)+" ")+l.format(l.values[i]))
+		parts = append(
+			parts,
+			theme.StyleDim.Render(s.days[i].Format(shortDayFormat)+" ")+l.format(l.values[i]),
+		)
 	}
 	return strings.Repeat(" ", axisWidth) + strings.Join(parts, theme.StyleDim.Render(" · "))
 }
@@ -157,7 +170,12 @@ func workChart(theme types.Theme, s daySeries, m metricSet, width, rows int) []s
 
 // drawCanvas renders rows of a chart: the y label and axis, then each cell from draw, or the
 // selected day's dotted cursor, or blank.
-func drawCanvas(theme types.Theme, canvas *charts.LineCanvas, s daySeries, rows int, labels map[int]string,
+func drawCanvas(
+	theme types.Theme,
+	canvas *charts.LineCanvas,
+	s daySeries,
+	rows int,
+	labels map[int]string,
 	draw func(row, cell int) (string, bool),
 ) []string {
 	cursor := -1
@@ -249,7 +267,10 @@ func readout(theme types.Theme, s daySeries, m metricSet) string {
 	}
 	parts := []string{theme.StyleHeader.Render("▸ " + s.days[i].Format(dayFormat))}
 	if i < len(s.away) && s.away[i] {
-		parts = append(parts, lipgloss.NewStyle().Foreground(theme.ColorGreen).Bold(true).Render("Away day"))
+		parts = append(
+			parts,
+			lipgloss.NewStyle().Foreground(theme.ColorGreen).Bold(true).Render("Away day"),
+		)
 	}
 	for _, v := range []struct {
 		metric
@@ -262,7 +283,14 @@ func readout(theme types.Theme, s daySeries, m metricSet) string {
 	if s.planned[i] > 0 {
 		parts = append(parts, theme.StyleDim.Render("plan ")+planCount(s.done[i], s.planned[i]))
 	}
-	return strings.Join(parts, theme.StyleDim.Render(" · ")) + "   " + viewchrome.KeyHint(theme, "enter", "open in Today")
+	return strings.Join(
+		parts,
+		theme.StyleDim.Render(" · "),
+	) + "   " + viewchrome.KeyHint(
+		theme,
+		"enter",
+		"open in Today",
+	)
 }
 
 type legendItem struct {
@@ -273,7 +301,15 @@ type legendItem struct {
 func legend(theme types.Theme, items ...legendItem) string {
 	parts := []string{}
 	for _, item := range items {
-		parts = append(parts, lipgloss.NewStyle().Foreground(item.color).Render("●")+" "+theme.StyleDim.Render(item.text))
+		parts = append(
+			parts,
+			lipgloss.NewStyle().
+				Foreground(item.color).
+				Render("●")+
+				" "+theme.StyleDim.Render(
+				item.text,
+			),
+		)
 	}
 	return strings.Join(parts, "  ")
 }

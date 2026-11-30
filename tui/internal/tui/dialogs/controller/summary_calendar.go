@@ -84,16 +84,7 @@ func renderSummaryDayCell(
 		ColorGreen: theme.ColorGreen, ColorRed: theme.ColorRed,
 		StyleNormal: theme.StyleNormal, StyleDim: theme.StyleDim, StyleCursor: theme.StyleCursor,
 	}, viewcalendar.ScoreSelection{
-		AwayDates: state.DueDateAwayDates, Scores: state.CalendarScores,
+		AwayDates: state.DueDateAwayDates, Scores: state.CalendarScores, Alignment: state.CalendarAlignment, AlignmentError: state.CalendarAlignmentError,
 		WorkedSeconds: state.CalendarWork, Heatmap: state.CalendarHeatmap, Metric: state.CalendarMetric,
 	}, date, selected, today, month, cellWidth)
-}
-
-func containsDate(values []string, target string) bool {
-	for _, value := range values {
-		if strings.TrimSpace(value) == target {
-			return true
-		}
-	}
-	return false
 }

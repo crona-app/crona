@@ -21,7 +21,12 @@ type tile struct {
 }
 
 // headline is a tile of now, with its change on before when the previous window had any.
-func headline(theme types.Theme, label string, color lipgloss.Color, format func(float64) string, spark []float64,
+func headline(
+	theme types.Theme,
+	label string,
+	color lipgloss.Color,
+	format func(float64) string,
+	spark []float64,
 	now, before *float64,
 ) tile {
 	t := tile{label: label, value: "–", spark: spark, color: color}
@@ -69,6 +74,18 @@ func tilesFor(theme types.Theme, state types.ContentState, s daySeries, m metric
 	}
 	if prev.Focus != nil && prev.Focus.SessionCount > 0 {
 		focusBefore = value(float64(prev.Focus.Score))
+	}
+	if a := state.WeeklyAlignment; a != nil {
+		focus = nil
+		if a.Score != nil {
+			focus = value(float64(*a.Score))
+		}
+	}
+	if a := prev.Alignment; a != nil {
+		focusBefore = nil
+		if a.Score != nil {
+			focusBefore = value(float64(*a.Score))
+		}
 	}
 	var done, doneBefore *float64
 	window := state.DashboardWindow

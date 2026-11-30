@@ -134,18 +134,20 @@ type State struct {
 	ViewBody            string
 	ViewPath            string
 	// ViewScroll is how far a view_entity dialog's body is scrolled.
-	ViewScroll        int
-	SupportBundlePath string
-	DateTitle         string
-	DateHeader        string
-	DateMonth         string
-	DateGrid          string
-	CalendarScores    map[string]api.FocusScoreRangeDay
-	CalendarWork      map[string]int
-	CalendarHeatmap   bool
-	CalendarMetric    sharedtypes.CalendarMetric
-	ProtectionStep    int
-	ProtectionCursor  int
+	ViewScroll             int
+	SupportBundlePath      string
+	DateTitle              string
+	DateHeader             string
+	DateMonth              string
+	DateGrid               string
+	CalendarAlignment      map[string]api.DayAlignmentDay
+	CalendarAlignmentError string
+	CalendarScores         map[string]api.FocusScoreRangeDay
+	CalendarWork           map[string]int
+	CalendarHeatmap        bool
+	CalendarMetric         sharedtypes.CalendarMetric
+	ProtectionStep         int
+	ProtectionCursor       int
 	// ConfirmDiscard asks "Discard changes?" before esc closes a dialog whose state differs
 	// from DiscardBaseline.
 	ConfirmDiscard     bool

@@ -25,6 +25,13 @@ func (s ScoreSelection) dayValue(date string, width int, week bool) (string, flo
 		worked := min(24*3600, max(0, seconds))
 		return label, float64(worked) * 100 / (8 * 3600), ok
 	}
+	if s.Alignment != nil || s.AlignmentError != "" {
+		day, ok := s.Alignment[date]
+		if ok && day.Status == sharedtypes.DayAlignmentAssessed && day.Score != nil {
+			return fmt.Sprint(*day.Score), float64(*day.Score), true
+		}
+		return "—", 0, false
+	}
 	score, ok := s.Scores[date]
 	return fmt.Sprint(score.Score), float64(score.Score), ok && score.HasData
 }

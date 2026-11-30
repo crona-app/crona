@@ -15,14 +15,16 @@ import (
 
 // ScoreSelection supplies daily values and display preferences for the calendar.
 type ScoreSelection struct {
-	AnchorDate    string
-	Today         string
-	WeekStart     sharedtypes.WeekStart
-	AwayDates     []string
-	Scores        map[string]sharedtypes.FocusScoreRangeDay
-	WorkedSeconds map[string]int
-	Metric        sharedtypes.CalendarMetric
-	Heatmap       bool
+	Alignment      map[string]sharedtypes.DayAlignmentDay
+	AlignmentError string
+	AnchorDate     string
+	Today          string
+	WeekStart      sharedtypes.WeekStart
+	AwayDates      []string
+	Scores         map[string]sharedtypes.FocusScoreRangeDay
+	WorkedSeconds  map[string]int
+	Metric         sharedtypes.CalendarMetric
+	Heatmap        bool
 }
 
 // ScoreGrid is the Summary Calendar as the C dialog draws it: a box per day holding its
@@ -122,6 +124,8 @@ func DayBox(
 			Foreground(scoreColor(theme, int(intensity))).
 			Bold(true).
 			Render(text)
+	case selection.alignmentLoaded(iso):
+		value = theme.StyleDim.Render("—")
 	case !future && date.Month() == month.Month():
 		value = theme.StyleDim.Render("…")
 	}

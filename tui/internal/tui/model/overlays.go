@@ -10,7 +10,6 @@ import (
 	helperpkg "crona.work/tui/internal/tui/helpers"
 	overlaypkg "crona.work/tui/internal/tui/overlays"
 	selectionpkg "crona.work/tui/internal/tui/selection"
-	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 )
@@ -213,7 +212,8 @@ func (m Model) applyDispatchEventState(state dispatchpkg.EventState) Model {
 }
 
 func (m Model) handleKernelEvent(event api.KernelEvent) (Model, tea.Cmd) {
-	if strings.Contains(event.Type, "settings") || strings.Contains(event.Type, "session") || strings.Contains(event.Type, "issue") || strings.Contains(event.Type, "day.") {
+	alignmentChanged := alignmentEventInvalidates(event.Type)
+	if alignmentChanged {
 		m.client.InvalidateAlignment()
 		m.dailyAlignment = nil
 		m.weeklyAlignment = nil
@@ -273,6 +273,17 @@ func (m Model) handleKernelEvent(event api.KernelEvent) (Model, tea.Cmd) {
 	if event.Type == sharedtypes.EventTypeTimerHardLimitReached && next.dialog == "" {
 		label := next.terminalSessionTitle()
 		next = next.openHardLimitExpiredDialog(label)
+	}
+	if alignmentChanged {
+		start, end := next.reviewRange()
+		cmd = tea.Batch(
+			cmd,
+			commands.LoadSummarySnapshot(next.client, next.currentDate()),
+			commands.LoadDayAlignment(next.client, start, end, 7),
+		)
+		if next.view == ViewReview {
+			cmd = tea.Batch(cmd, commands.LoadReviewCompare(next.client, start, end))
+		}
 	}
 	return next, cmd
 }

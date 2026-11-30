@@ -82,12 +82,12 @@ var settingsHelp = map[string]viewchrome.RowHelp{
 		Options:     []string{"Monday", "Sunday"}, Keys: change,
 	},
 	"Calendar Heatmap": {
-		Description: "Work: darker to brighter greens up to 8h, then yellow to red at 24h. Score: red to green.",
+		Description: "Work: darker to brighter greens up to 8h, then yellow to red at 24h. Alignment: red to green.",
 		Options:     toggle, Keys: change,
 	},
 	"Calendar Metric": {
-		Description: "Daily value in Today and Summary Calendar. Narrow boxes round working time to hours.",
-		Options:     []string{"Focus Score", "Working Time"}, Keys: change,
+		Description: "Day Alignment or tracked Working Time in Today and Summary Calendar. Narrow boxes round working time to hours.",
+		Options:     []string{"Day Alignment", "Working Time"}, Keys: change,
 	},
 	"Prompt Glyphs": {
 		Description: "Symbols used in prompts and markers. ASCII suits limited terminals.",

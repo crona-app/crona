@@ -15,7 +15,18 @@ func alignmentPercent(part, total int) *float64 {
 	return &v
 }
 func evaluateAlignmentDay(date string, t alignmentTotals) sharedtypes.DayAlignmentDay {
-	d := sharedtypes.DayAlignmentDay{Date: date, Status: sharedtypes.DayAlignmentNotAssessed, Reasons: []sharedtypes.DayAlignmentReason{}, WorkedSeconds: t.Worked, PlannedWorkedSeconds: t.Planned, InsideWindowSeconds: t.Inside, UnlocatedWorkSeconds: t.Unlocated, WorkDataComplete: t.WorkDataComplete, Provisional: t.Provisional, BoundaryBasis: "current_settings"}
+	d := sharedtypes.DayAlignmentDay{
+		Date:                 date,
+		Status:               sharedtypes.DayAlignmentNotAssessed,
+		Reasons:              []sharedtypes.DayAlignmentReason{},
+		WorkedSeconds:        t.Worked,
+		PlannedWorkedSeconds: t.Planned,
+		InsideWindowSeconds:  t.Inside,
+		UnlocatedWorkSeconds: t.Unlocated,
+		WorkDataComplete:     t.WorkDataComplete,
+		Provisional:          t.Provisional,
+		BoundaryBasis:        "current_settings",
+	}
 	switch {
 	case t.Away:
 		d.Status = sharedtypes.DayAlignmentAway
@@ -58,10 +69,27 @@ func evaluateAlignmentDay(date string, t alignmentTotals) sharedtypes.DayAlignme
 	}
 	return d
 }
-func aggregateAlignmentDays(start, end string, days []sharedtypes.DayAlignmentDay) sharedtypes.DayAlignmentSummary {
-	s := sharedtypes.DayAlignmentSummary{StartDate: start, EndDate: end, AlgorithmVersion: "day_alignment_v1", Status: sharedtypes.DayAlignmentNotAssessed, BoundaryBasis: "current_settings"}
+
+func aggregateAlignmentDays(
+	start, end string,
+	days []sharedtypes.DayAlignmentDay,
+) sharedtypes.DayAlignmentSummary {
+	s := sharedtypes.DayAlignmentSummary{
+		StartDate:        start,
+		EndDate:          end,
+		AlgorithmVersion: "day_alignment_v1",
+		Status:           sharedtypes.DayAlignmentNotAssessed,
+		BoundaryBasis:    "current_settings",
+	}
 	var combined, plan, rhythm float64
+	seenReasons := map[sharedtypes.DayAlignmentReason]bool{}
 	for _, d := range days {
+		for _, reason := range d.Reasons {
+			if !seenReasons[reason] {
+				seenReasons[reason] = true
+				s.Reasons = append(s.Reasons, reason)
+			}
+		}
 		s.Provisional = s.Provisional || d.Provisional
 		switch d.Status {
 		case sharedtypes.DayAlignmentAway:

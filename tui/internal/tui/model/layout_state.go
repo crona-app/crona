@@ -148,7 +148,7 @@ func (m Model) viewContentState(
 		DailyStreaks:          m.dailyStreaks,
 		DashboardWindow:       m.dashboardWindow,
 		DailyFocusScore:       m.dailyFocusScore,
-		DailyAlignment:        m.dailyAlignment, WeeklyAlignment: m.weeklyAlignment, ReviewAlignment: m.reviewAlignment,
+		DailyAlignment:        m.dailyAlignment, WeeklyAlignment: m.weeklyAlignment,
 		WeeklyFocusScore:      m.weeklyFocusScore,
 		GoalProgress:          m.goalProgress,
 		ExportAssets:          m.exportAssets,
@@ -187,8 +187,13 @@ func (m Model) viewContentState(
 	}
 	selectedDate := m.currentDate()
 	state.RollupStartDate, state.RollupEndDate = m.reviewRange()
+	if a := state.WeeklyAlignment; a != nil &&
+		(a.StartDate != state.RollupStartDate || a.EndDate != state.RollupEndDate) {
+		state.WeeklyAlignment = nil
+	}
 	if m.reviewCompareRange == state.RollupStartDate+".."+state.RollupEndDate {
 		state.ReviewScores, state.ReviewPrev = m.reviewScores, m.reviewPrev
+		state.ReviewAlignment = m.reviewAlignment
 	}
 	state.ReviewWindowDays, state.ReviewWindowEnd = m.reviewWindowDays, state.RollupEndDate
 	if m.view == ViewDaily {
@@ -290,6 +295,8 @@ func (m Model) dialogRenderState() dialogstate.State {
 		}
 	}
 	if m.dialog == "summary_calendar" {
+		state.CalendarAlignment = nil
+		state.CalendarAlignmentError = ""
 		state.CalendarScores = nil
 		state.CalendarWork = nil
 		if m.settings != nil {
@@ -297,6 +304,8 @@ func (m Model) dialogRenderState() dialogstate.State {
 			state.CalendarMetric = m.settings.CalendarMetric
 		}
 		if m.summarySnapshot != nil {
+			state.CalendarAlignment = m.summarySnapshot.CalendarAlignment
+			state.CalendarAlignmentError = m.summarySnapshot.CalendarAlignmentError
 			state.CalendarScores = m.summarySnapshot.CalendarScores
 			state.CalendarWork = m.summarySnapshot.CalendarWork
 		}

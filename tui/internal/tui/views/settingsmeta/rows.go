@@ -479,5 +479,5 @@ func calendarMetricLabel(metric sharedtypes.CalendarMetric) string {
 	if sharedtypes.NormalizeCalendarMetric(metric) == sharedtypes.CalendarMetricWorkingTime {
 		return "Working Time"
 	}
-	return "Focus Score"
+	return "Day Alignment"
 }

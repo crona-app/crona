@@ -48,19 +48,20 @@ type DayAlignmentDay struct {
 
 // DayAlignmentSummary averages daily assessments without weighting long days more heavily.
 type DayAlignmentSummary struct {
-	StartDate          string             `json:"startDate"`
-	EndDate            string             `json:"endDate"`
-	AlgorithmVersion   string             `json:"algorithmVersion"`
-	Score              *int               `json:"score"`
-	PlanPercent        *float64           `json:"planPercent"`
-	RhythmPercent      *float64           `json:"rhythmPercent"`
-	Status             DayAlignmentStatus `json:"status"`
-	AssessedDays       int                `json:"assessedDays"`
-	PlanAssessedDays   int                `json:"planAssessedDays"`
-	RhythmAssessedDays int                `json:"rhythmAssessedDays"`
-	AwayDays           int                `json:"awayDays"`
-	UnassessedDays     int                `json:"unassessedDays"`
-	FutureDays         int                `json:"futureDays"`
-	BoundaryBasis      string             `json:"boundaryBasis"`
-	Provisional        bool               `json:"provisional"`
+	Reasons            []DayAlignmentReason `json:"reasons"`
+	StartDate          string               `json:"startDate"`
+	EndDate            string               `json:"endDate"`
+	AlgorithmVersion   string               `json:"algorithmVersion"`
+	Score              *int                 `json:"score"`
+	PlanPercent        *float64             `json:"planPercent"`
+	RhythmPercent      *float64             `json:"rhythmPercent"`
+	Status             DayAlignmentStatus   `json:"status"`
+	AssessedDays       int                  `json:"assessedDays"`
+	PlanAssessedDays   int                  `json:"planAssessedDays"`
+	RhythmAssessedDays int                  `json:"rhythmAssessedDays"`
+	AwayDays           int                  `json:"awayDays"`
+	UnassessedDays     int                  `json:"unassessedDays"`
+	FutureDays         int                  `json:"futureDays"`
+	BoundaryBasis      string               `json:"boundaryBasis"`
+	Provisional        bool                 `json:"provisional"`
 }
