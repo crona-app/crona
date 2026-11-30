@@ -29,3 +29,10 @@ Export methods return generated content or operation metadata depending on the m
 | `settings.away_mode` | Read or change away-mode behavior. |
 
 Settings changes may alter the logical day, notifications, or dashboard semantics. Refresh dependent views after a successful change and observe settings events.
+
+Protocol `1.8` adds these calendar display settings:
+
+| Key | Type | Default | Values |
+| --- | --- | --- | --- |
+| `calendarHeatmap` | boolean | `false` | Enable heatmap shading in TUI calendars. |
+| `calendarMetric` | string | `focus_score` | `focus_score` or `working_time`; unknown values fall back to `focus_score`. |

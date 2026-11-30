@@ -7,6 +7,11 @@ hosted: false
 
 All notable changes to **Crona** are documented here.
 
+## [Unreleased]
+
+- Add persistent TUI calendar heatmap and metric settings (`calendarHeatmap`, `calendarMetric`), with working-time labels and green-to-overtime shading.
+- Bump the local IPC protocol to `1.8` for the new user-facing settings.
+
 ## [1.10.0-beta.10] - 2026-11-26
 
 Crona v1.10.0-beta.10 makes first-run workflows clearer, improves Today and Momentum, and makes focus recovery and check-in editing more reliable. The local IPC protocol stays at `1.7`.
