@@ -17,9 +17,10 @@ import (
 const defaultShutdownWait = 5 * time.Second
 
 type Client struct {
-	transport string
-	endpoint  string
-	nextID    atomic.Uint64
+	transport           string
+	endpoint            string
+	nextID              atomic.Uint64
+	alignmentGeneration atomic.Uint64
 }
 
 func NewClient(transport, endpoint string) *Client {

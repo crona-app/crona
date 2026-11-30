@@ -1,3 +1,3 @@
 package protocol
 
-const Version = "1.8"
+const Version = "2.0"

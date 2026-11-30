@@ -4,7 +4,9 @@ package protocol
 // These map directly to the current HTTP contract during migration.
 
 const (
-	MethodEventsSubscribe = "events.subscribe"
+	MethodDashboardDayAlignment      = "dashboard.day_alignment"
+	MethodDashboardDayAlignmentRange = "dashboard.day_alignment_range"
+	MethodEventsSubscribe            = "events.subscribe"
 
 	MethodHealthGet = "health.get"
 

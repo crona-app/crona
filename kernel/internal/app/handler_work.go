@@ -511,7 +511,9 @@ func (h *Handler) handleWorkMethods(
 		return handle(req, func(input shareddto.DashboardWindowQuery) (any, error) {
 			return corecommands.ComputeDashboardWindowSummary(ctx, h.core, input)
 		}), true
-	case protocol.MethodDashboardFocusScore:
+	case protocol.MethodDashboardDayAlignment, protocol.MethodDashboardDayAlignmentRange:
+ return h.handleAlignment(ctx, req), true
+ case protocol.MethodDashboardFocusScore:
 		return handle(req, func(input shareddto.DashboardSummaryQuery) (any, error) {
 			return corecommands.ComputeFocusScoreSummary(ctx, h.core, input)
 		}), true
