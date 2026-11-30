@@ -9,7 +9,17 @@ import (
 
 func TestDayAlignmentFormula(t *testing.T) {
 	for _, tc := range []struct{ w, p, i, want int }{{14400, 10800, 14400, 88}, {1800, 1800, 1800, 100}, {14400, 0, 7200, 25}, {100, 0, 0, 0}} {
-		d := evaluateAlignmentDay("2026-11-30", alignmentTotals{Worked: tc.w, Planned: tc.p, Inside: tc.i, HasPlan: true, HasWindow: true, WorkDataComplete: true})
+		d := evaluateAlignmentDay(
+			"2026-11-30",
+			alignmentTotals{
+				Worked:           tc.w,
+				Planned:          tc.p,
+				Inside:           tc.i,
+				HasPlan:          true,
+				HasWindow:        true,
+				WorkDataComplete: true,
+			},
+		)
 		if d.Score == nil || *d.Score != tc.want {
 			t.Fatalf("%+v: %+v", tc, d)
 		}
@@ -32,7 +42,8 @@ func TestDayAlignmentAvailability(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			d := evaluateAlignmentDay("2026-11-30", tc.t)
-			if d.Status != tc.status || (d.PlanPercent != nil) != tc.plan || (d.RhythmPercent != nil) != tc.rhythm {
+			if d.Status != tc.status || (d.PlanPercent != nil) != tc.plan ||
+				(d.RhythmPercent != nil) != tc.rhythm {
 				t.Fatalf("%+v", d)
 			}
 			b, _ := json.Marshal(d)
@@ -44,16 +55,44 @@ func TestDayAlignmentAvailability(t *testing.T) {
 }
 func TestDayAlignmentMean(t *testing.T) {
 	days := []sharedtypes.DayAlignmentDay{
-		evaluateAlignmentDay("a", alignmentTotals{Worked: 100, HasPlan: true, HasWindow: true, WorkDataComplete: true}),
-		evaluateAlignmentDay("b", alignmentTotals{Worked: 10000, Planned: 10000, Inside: 10000, HasPlan: true, HasWindow: true, WorkDataComplete: true}),
-		evaluateAlignmentDay("c", alignmentTotals{Away: true}), evaluateAlignmentDay("d", alignmentTotals{WorkDataComplete: true})}
+		evaluateAlignmentDay(
+			"a",
+			alignmentTotals{Worked: 100, HasPlan: true, HasWindow: true, WorkDataComplete: true},
+		),
+		evaluateAlignmentDay(
+			"b",
+			alignmentTotals{
+				Worked:           10000,
+				Planned:          10000,
+				Inside:           10000,
+				HasPlan:          true,
+				HasWindow:        true,
+				WorkDataComplete: true,
+			},
+		),
+		evaluateAlignmentDay(
+			"c",
+			alignmentTotals{Away: true},
+		), evaluateAlignmentDay("d", alignmentTotals{WorkDataComplete: true})}
 	s := aggregateAlignmentDays("a", "d", days)
 	if s.Score == nil || *s.Score != 50 || s.AssessedDays != 2 || s.AwayDays != 1 {
 		t.Fatalf("%+v", s)
 	}
 	days = nil
 	for _, n := range []int{1, 3} {
-		days = append(days, evaluateAlignmentDay("a", alignmentTotals{Worked: 100, Planned: n, HasPlan: true, HasWindow: true, WorkDataComplete: true}))
+		days = append(
+			days,
+			evaluateAlignmentDay(
+				"a",
+				alignmentTotals{
+					Worked:           100,
+					Planned:          n,
+					HasPlan:          true,
+					HasWindow:        true,
+					WorkDataComplete: true,
+				},
+			),
+		)
 	}
 	s = aggregateAlignmentDays("a", "b", days)
 	if s.Score == nil || *s.Score != 1 {

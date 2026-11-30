@@ -11,7 +11,10 @@ type alignmentDayWork struct {
 	Overlap, Incomplete bool
 }
 
-func splitAlignmentWork(records []repositories.AlignmentWorkRecord, windows []alignmentDayWindow) ([]alignmentDayWork, error) {
+func splitAlignmentWork(
+	records []repositories.AlignmentWorkRecord,
+	windows []alignmentDayWindow,
+) ([]alignmentDayWork, error) {
 	out := make([]alignmentDayWork, len(windows))
 	for _, r := range records {
 		candidates := []int{}
@@ -47,7 +50,10 @@ func splitAlignmentWork(records []repositories.AlignmentWorkRecord, windows []al
 		}
 	}
 	for i := range out {
-		sort.SliceStable(out[i].Records, func(a, b int) bool { return out[i].Records[a].Start.Before(out[i].Records[b].Start) })
+		sort.SliceStable(
+			out[i].Records,
+			func(a, b int) bool { return out[i].Records[a].Start.Before(out[i].Records[b].Start) },
+		)
 		var end time.Time
 		for _, r := range out[i].Records {
 			if !r.Located {

@@ -12,7 +12,11 @@ import (
 
 // ComputeDayAlignmentRange assesses recorded work against current boundaries and retained plans.
 // It is a read-only calculation; it never finalizes or changes plan entries.
-func ComputeDayAlignmentRange(ctx context.Context, c *core.Context, input shareddto.DateRangeQuery) ([]sharedtypes.DayAlignmentDay, error) {
+func ComputeDayAlignmentRange(
+	ctx context.Context,
+	c *core.Context,
+	input shareddto.DateRangeQuery,
+) ([]sharedtypes.DayAlignmentDay, error) {
 	if err := validateRange(input.Start, input.End); err != nil {
 		return nil, err
 	}
@@ -44,7 +48,12 @@ func ComputeDayAlignmentRange(ctx context.Context, c *core.Context, input shared
 		}
 		windows = append(windows, w)
 	}
-	records, err := c.Sessions.ListAlignmentWork(ctx, c.UserID, windows[0].ReportStart, windows[len(windows)-1].ReportEnd)
+	records, err := c.Sessions.ListAlignmentWork(
+		ctx,
+		c.UserID,
+		windows[0].ReportStart,
+		windows[len(windows)-1].ReportEnd,
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -66,7 +75,15 @@ func ComputeDayAlignmentRange(ctx context.Context, c *core.Context, input shared
 	}
 	out := make([]sharedtypes.DayAlignmentDay, 0, len(windows))
 	for i, w := range windows {
-		t := alignmentTotals{HasPlan: len(membership[w.Date]) > 0, HasWindow: w.HasWindow, Away: settings.IsAwayDate(w.Date), Future: w.Date > today, Provisional: w.Date == today, Overlap: work[i].Overlap, WorkDataComplete: !work[i].Incomplete && !work[i].Overlap}
+		t := alignmentTotals{
+			HasPlan:          len(membership[w.Date]) > 0,
+			HasWindow:        w.HasWindow,
+			Away:             settings.IsAwayDate(w.Date),
+			Future:           w.Date > today,
+			Provisional:      w.Date == today,
+			Overlap:          work[i].Overlap,
+			WorkDataComplete: !work[i].Incomplete && !work[i].Overlap,
+		}
 		for _, r := range work[i].Records {
 			t.Worked += r.WorkSeconds
 			if membership[w.Date][r.IssueID] {
@@ -101,11 +118,22 @@ func ComputeDayAlignmentRange(ctx context.Context, c *core.Context, input shared
 }
 
 // ComputeDayAlignmentSummary averages eligible daily values, rather than pooling time.
-func ComputeDayAlignmentSummary(ctx context.Context, c *core.Context, input shareddto.DashboardSummaryQuery) (*sharedtypes.DayAlignmentSummary, error) {
-	if input.RepoID != nil || input.StreamID != nil || input.IssueID != nil || input.Tags != nil || input.GroupBy != "" {
-		return nil, fmt.Errorf("day alignment supports whole-day date ranges only; scope filters are unsupported")
+func ComputeDayAlignmentSummary(
+	ctx context.Context,
+	c *core.Context,
+	input shareddto.DashboardSummaryQuery,
+) (*sharedtypes.DayAlignmentSummary, error) {
+	if input.RepoID != nil || input.StreamID != nil || input.IssueID != nil || input.Tags != nil ||
+		input.GroupBy != "" {
+		return nil, fmt.Errorf(
+			"day alignment supports whole-day date ranges only; scope filters are unsupported",
+		)
 	}
-	days, err := ComputeDayAlignmentRange(ctx, c, shareddto.DateRangeQuery{Start: input.Start, End: input.End})
+	days, err := ComputeDayAlignmentRange(
+		ctx,
+		c,
+		shareddto.DateRangeQuery{Start: input.Start, End: input.End},
+	)
 	if err != nil {
 		return nil, err
 	}

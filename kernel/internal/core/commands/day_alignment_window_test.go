@@ -7,9 +7,13 @@ import (
 )
 
 func TestAlignmentWindow(t *testing.T) {
-	settings := &sharedtypes.CoreSettings{StartOfDay: sharedtypes.DayBoundarySchedule{Enabled: true, DefaultTime: "09:00"}, EndOfDay: sharedtypes.DayBoundarySchedule{Enabled: true, DefaultTime: "18:00"}}
+	settings := &sharedtypes.CoreSettings{
+		StartOfDay: sharedtypes.DayBoundarySchedule{Enabled: true, DefaultTime: "09:00"},
+		EndOfDay:   sharedtypes.DayBoundarySchedule{Enabled: true, DefaultTime: "18:00"},
+	}
 	w, err := alignmentWindows("2026-11-30", settings, time.UTC)
-	if err != nil || !w.HasWindow || w.WorkEnd.Sub(w.WorkStart) != 9*time.Hour || w.ReportEnd.Sub(w.ReportStart) != 24*time.Hour {
+	if err != nil || !w.HasWindow || w.WorkEnd.Sub(w.WorkStart) != 9*time.Hour ||
+		w.ReportEnd.Sub(w.ReportStart) != 24*time.Hour {
 		t.Fatalf("%+v %v", w, err)
 	}
 	settings.StartOfDay.DefaultTime = "22:00"
@@ -41,7 +45,10 @@ func TestAlignmentWindowDST(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	s := &sharedtypes.CoreSettings{StartOfDay: sharedtypes.DefaultStartOfDaySchedule(), EndOfDay: sharedtypes.DayBoundarySchedule{Enabled: true, DefaultTime: "08:00"}}
+	s := &sharedtypes.CoreSettings{
+		StartOfDay: sharedtypes.DefaultStartOfDaySchedule(),
+		EndOfDay:   sharedtypes.DayBoundarySchedule{Enabled: true, DefaultTime: "08:00"},
+	}
 	for _, tc := range []struct {
 		date  string
 		hours int

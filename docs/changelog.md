@@ -7,6 +7,13 @@ hosted: false
 
 All notable changes to **Crona** are documented here.
 
+## [Unreleased]
+
+- Add Day Alignment to the TUI: equal-weight plan-attention and work-window alignment, with a visible breakdown and no dependency on recorded breaks.
+- Reuse existing daily commitments, day boundaries and Away dates. Missing components remain unassessed, distinct from measured zero; Review charts leave gaps.
+- Add nullable alignment RPCs in protocol `2.0`. The TUI requires this protocol and calls the new methods directly. Legacy Focus Score endpoints remain separate.
+- Explain provisional ended-work data and historical results computed with current boundary settings and timezone.
+
 ## [1.10.0-beta.11] - 2026-11-30
 
 Crona v1.10.0-beta.11 makes TUI calendars configurable, with a choice of Focus Score or Working Time and optional heatmap shading. The local IPC protocol moves to `1.8` for the new settings.

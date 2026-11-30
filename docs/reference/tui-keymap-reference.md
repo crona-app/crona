@@ -102,7 +102,11 @@ On wide terminals (160 columns or more), the side column shows the calendar, a p
 - `x`: Stop session (opens summary prompt).
 - `i`: Focus active issue details.
 
-Calendar appearance is configurable in **Settings → Calendar**. **Calendar Heatmap** shades days by the selected **Calendar Metric**: Focus Score or Working Time. Working time is total tracked work, shown as `2h37m`; narrow boxes round to hours. Working-time heatmap colors progress from dark green at 0h to bright green at 8h. Above 8h, colors switch to yellow and blend toward red at 24h. Values beyond 24h stay red. Focus scores run from red at 0 through yellow at 50 to green at 100. These preferences apply to Today’s month/week calendar and the Summary Calendar (`C`), and persist between launches.
+Calendar appearance is configurable in **Settings → Calendar**. Choose **Day Alignment** or **Working Time**, and independently enable **Calendar Heatmap**. The existing `focus_score` storage value now selects Day Alignment in the TUI. These settings apply to Today’s month/week calendars and the Summary Calendar (`C`).
+
+Day Alignment averages plan attention and rhythm percentages equally. Missing components show a dash, rather than zero or heat; Away dates remain marked Away. The Day summary shows both components and assessed-day counts. Review plots gaps for unassessed dates. Historical results use current boundary settings; today is provisional and uses ended work only. No break logging is required.
+
+Working Time retains `2h37m` labels (shortened to fit narrow layouts) and its separate heatmap: green shades up to eight hours, then yellow through red at 24 hours. Day Alignment shading uses the assessed 0–100 value from red through yellow to green.
 
 ### Calendar Range Picker (Rollup View)
 - `S`: Set range start date.

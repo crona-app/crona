@@ -274,7 +274,10 @@ func (c *Client) ListAllIssues() ([]IssueWithMeta, error) {
 
 // ParseIssueCapture parses `- ` lines into proposals; streamID is the default target, or 0
 // for the Inbox stream.
-func (c *Client) ParseIssueCapture(text string, streamID int64) ([]shareddto.IssueCaptureProposal, error) {
+func (c *Client) ParseIssueCapture(
+	text string,
+	streamID int64,
+) ([]shareddto.IssueCaptureProposal, error) {
 	body := shareddto.IssueCaptureParseRequest{Text: text}
 	if streamID > 0 {
 		body.StreamID = &streamID
@@ -285,7 +288,11 @@ func (c *Client) ParseIssueCapture(text string, streamID int64) ([]shareddto.Iss
 
 func (c *Client) ImportIssueCapture(proposals []shareddto.IssueCaptureProposal) ([]Issue, error) {
 	var out shareddto.IssueCaptureImportResult
-	err := c.call(protocol.MethodIssueCaptureImport, shareddto.IssueCaptureImportRequest{Proposals: proposals}, &out)
+	err := c.call(
+		protocol.MethodIssueCaptureImport,
+		shareddto.IssueCaptureImportRequest{Proposals: proposals},
+		&out,
+	)
 	return out.Issues, err
 }
 
@@ -358,11 +365,19 @@ func (c *Client) SetHabitTags(id int64, tags []string) error {
 }
 
 func (c *Client) RenameTag(from, to string, merge bool) error {
-	return c.call(protocol.MethodTagRename, shareddto.TagRenameRequest{From: from, To: to, Merge: merge}, nil)
+	return c.call(
+		protocol.MethodTagRename,
+		shareddto.TagRenameRequest{From: from, To: to, Merge: merge},
+		nil,
+	)
 }
 
 func (c *Client) SetTagColor(name string, color *string) error {
-	return c.call(protocol.MethodTagSetColor, shareddto.TagSetColorRequest{Name: name, Color: color}, nil)
+	return c.call(
+		protocol.MethodTagSetColor,
+		shareddto.TagSetColorRequest{Name: name, Color: color},
+		nil,
+	)
 }
 
 func (c *Client) DeleteTag(name string) error {
@@ -587,7 +602,8 @@ func (c *Client) GetTimeDistributionSummary(
 	return &out, nil
 }
 
-// GetWorkBreakdown is the worked time from start to end by group, narrowed to a repo, stream or tag.
+// GetWorkBreakdown is the worked time from start to end by group, narrowed to a repo, stream or
+// tag.
 func (c *Client) GetWorkBreakdown(
 	start, end, groupBy string,
 	repoID, streamID *int64,

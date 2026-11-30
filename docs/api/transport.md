@@ -9,7 +9,9 @@ order: 7.1
 # Transport and Envelopes
 
 :::note[Protocol compatibility]
-Protocol `1.8` adds the `calendarHeatmap` and `calendarMetric` user settings to the settings snapshot and mutation methods. Protocol `1.7` introduced tags, carry-over, the delay penalty and issue capture (with `-` for spaces in `#` targets). Clients should read `protocolVersion` from `kernel.info.get` instead of assuming that every daemon supports the newest settings, envelopes or events.
+The current TUI requires protocol `2.0`, which introduces `dashboard.day_alignment` and `dashboard.day_alignment_range` with nullable assessments and explicit availability. It calls these methods directly; it does not substitute legacy Focus Score values.
+
+Protocol `1.8` added the `calendarHeatmap` and `calendarMetric` user settings to the settings snapshot and mutation methods. Protocol `1.7` introduced tags, carry-over, the delay penalty and issue capture (with `-` for spaces in `#` targets). Clients should read `protocolVersion` from `kernel.info.get` instead of assuming that every daemon supports the newest settings, envelopes or events.
 :::
 
 Crona uses Unix-domain sockets on Unix-like systems and named pipes on Windows. The transport is local-only; clients should obtain the active endpoint from the daemon runtime metadata rather than hardcoding a path.

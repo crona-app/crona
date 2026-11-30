@@ -14,7 +14,19 @@ func TestAlignmentWorkOverlapAndBreaks(t *testing.T) {
 	c, _, issue := newTimerTestContext(t, func() string { return "2026-11-30T20:00:00Z" })
 	start, end := "2026-11-30T08:00:00Z", "2026-11-30T20:00:00Z"
 	duration := 12 * 3600
-	s, e := c.Sessions.CreateCompleted(ctx, sharedtypes.Session{ID: uuid.NewString(), IssueID: issue.ID, StartTime: start, EndTime: &end, DurationSeconds: &duration}, c.UserID, c.DeviceID, c.Now())
+	s, e := c.Sessions.CreateCompleted(
+		ctx,
+		sharedtypes.Session{
+			ID:              uuid.NewString(),
+			IssueID:         issue.ID,
+			StartTime:       start,
+			EndTime:         &end,
+			DurationSeconds: &duration,
+		},
+		c.UserID,
+		c.DeviceID,
+		c.Now(),
+	)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -22,7 +34,19 @@ func TestAlignmentWorkOverlapAndBreaks(t *testing.T) {
 		start, end string
 		kind       sharedtypes.SessionSegmentType
 	}{{start, "2026-11-30T10:00:00Z", sharedtypes.SessionSegmentWork}, {"2026-11-30T10:00:00Z", "2026-11-30T11:00:00Z", sharedtypes.SessionSegmentRest}, {"2026-11-30T11:00:00Z", end, sharedtypes.SessionSegmentWork}} {
-		_, e = c.SessionSegments.CreateEnded(ctx, sharedtypes.SessionSegment{ID: uuid.NewString(), SessionID: s.ID, UserID: c.UserID, DeviceID: c.DeviceID, SegmentType: v.kind, StartTime: v.start, EndTime: &v.end, CreatedAt: c.Now()})
+		_, e = c.SessionSegments.CreateEnded(
+			ctx,
+			sharedtypes.SessionSegment{
+				ID:          uuid.NewString(),
+				SessionID:   s.ID,
+				UserID:      c.UserID,
+				DeviceID:    c.DeviceID,
+				SegmentType: v.kind,
+				StartTime:   v.start,
+				EndTime:     &v.end,
+				CreatedAt:   c.Now(),
+			},
+		)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -33,7 +57,14 @@ func TestAlignmentWorkOverlapAndBreaks(t *testing.T) {
 	if e != nil || len(rows) != 2 {
 		t.Fatalf("rows %+v %v", rows, e)
 	}
-	window := alignmentDayWindow{Date: "2026-11-30", ReportStart: since, ReportEnd: since.Add(24 * time.Hour), WorkStart: since, WorkEnd: until, HasWindow: true}
+	window := alignmentDayWindow{
+		Date:        "2026-11-30",
+		ReportStart: since,
+		ReportEnd:   since.Add(24 * time.Hour),
+		WorkStart:   since,
+		WorkEnd:     until,
+		HasWindow:   true,
+	}
 	split, e := splitAlignmentWork(rows, []alignmentDayWindow{window})
 	if e != nil || len(split) != 1 {
 		t.Fatalf("%+v %v", split, e)
@@ -52,13 +83,40 @@ func TestAlignmentWorkOverlapAndBreaks(t *testing.T) {
 }
 func TestSplitAlignmentUnknownAndOverlap(t *testing.T) {
 	base := time.Date(2026, 11, 30, 9, 0, 0, 0, time.UTC)
-	windows := []alignmentDayWindow{{Date: "a", ReportStart: base, ReportEnd: base.Add(24 * time.Hour)}, {Date: "b", ReportStart: base.Add(24 * time.Hour), ReportEnd: base.Add(48 * time.Hour)}}
-	rows := []repositories.AlignmentWorkRecord{{SessionID: "unknown", Start: base.Add(23 * time.Hour), End: base.Add(25 * time.Hour), WorkSeconds: 3600, Located: false}}
+	windows := []alignmentDayWindow{
+		{Date: "a", ReportStart: base, ReportEnd: base.Add(24 * time.Hour)},
+		{Date: "b", ReportStart: base.Add(24 * time.Hour), ReportEnd: base.Add(48 * time.Hour)},
+	}
+	rows := []repositories.AlignmentWorkRecord{
+		{
+			SessionID:   "unknown",
+			Start:       base.Add(23 * time.Hour),
+			End:         base.Add(25 * time.Hour),
+			WorkSeconds: 3600,
+			Located:     false,
+		},
+	}
 	days, _ := splitAlignmentWork(rows, windows)
-	if !days[0].Incomplete || !days[1].Incomplete || len(days[0].Records) != 0 || len(days[1].Records) != 0 {
+	if !days[0].Incomplete || !days[1].Incomplete || len(days[0].Records) != 0 ||
+		len(days[1].Records) != 0 {
 		t.Fatalf("guessed unknown attribution: %+v", days)
 	}
-	rows = []repositories.AlignmentWorkRecord{{SessionID: "one", Start: base, End: base.Add(2 * time.Hour), WorkSeconds: 7200, Located: true}, {SessionID: "two", Start: base.Add(time.Hour), End: base.Add(3 * time.Hour), WorkSeconds: 7200, Located: true}}
+	rows = []repositories.AlignmentWorkRecord{
+		{
+			SessionID:   "one",
+			Start:       base,
+			End:         base.Add(2 * time.Hour),
+			WorkSeconds: 7200,
+			Located:     true,
+		},
+		{
+			SessionID:   "two",
+			Start:       base.Add(time.Hour),
+			End:         base.Add(3 * time.Hour),
+			WorkSeconds: 7200,
+			Located:     true,
+		},
+	}
 	days, _ = splitAlignmentWork(rows, windows)
 	if !days[0].Overlap || days[1].Overlap {
 		t.Fatalf("%+v", days)

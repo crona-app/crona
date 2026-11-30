@@ -21,8 +21,19 @@ func LoadDayAlignment(c *api.Client, start, end string, windowDays int) tea.Cmd 
 	return func() tea.Msg {
 		s, err := c.GetDayAlignmentSummary(start, end)
 		if err != nil {
-			s = &api.DayAlignmentSummary{StartDate: start, EndDate: end, Status: sharedtypes.DayAlignmentNotAssessed}
+			s = &api.DayAlignmentSummary{
+				StartDate: start,
+				EndDate:   end,
+				Status:    sharedtypes.DayAlignmentNotAssessed,
+			}
 		}
-		return DayAlignmentLoadedMsg{Start: start, End: end, WindowDays: windowDays, Summary: s, Generation: gen, Err: err}
+		return DayAlignmentLoadedMsg{
+			Start:      start,
+			End:        end,
+			WindowDays: windowDays,
+			Summary:    s,
+			Generation: gen,
+			Err:        err,
+		}
 	}
 }

@@ -17,9 +17,23 @@ func alignmentBoundary(date time.Time, s sharedtypes.DayBoundarySchedule) (time.
 	if err != nil {
 		return time.Time{}, err
 	}
-	return time.Date(date.Year(), date.Month(), date.Day(), minutes/60, minutes%60, 0, 0, date.Location()), nil
+	return time.Date(
+		date.Year(),
+		date.Month(),
+		date.Day(),
+		minutes/60,
+		minutes%60,
+		0,
+		0,
+		date.Location(),
+	), nil
 }
-func alignmentWindows(date string, settings *sharedtypes.CoreSettings, location *time.Location) (alignmentDayWindow, error) {
+
+func alignmentWindows(
+	date string,
+	settings *sharedtypes.CoreSettings,
+	location *time.Location,
+) (alignmentDayWindow, error) {
 	var w alignmentDayWindow
 	if location == nil {
 		location = time.Local

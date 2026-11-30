@@ -303,7 +303,11 @@ func LoadSummarySnapshot(c *api.Client, date string) tea.Cmd {
 		alignmentError := ""
 		if alignmentErr != nil {
 			alignmentError = alignmentErr.Error()
-			alignment = &api.DayAlignmentSummary{StartDate: date, EndDate: date, Status: sharedtypes.DayAlignmentNotAssessed}
+			alignment = &api.DayAlignmentSummary{
+				StartDate: date,
+				EndDate:   date,
+				Status:    sharedtypes.DayAlignmentNotAssessed,
+			}
 		}
 		metricsDays, err := c.GetMetricsRange(date, date)
 		if err != nil {

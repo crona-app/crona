@@ -122,12 +122,22 @@ func (h *Handler) handleWorkMethods(
 	case protocol.MethodIssueList:
 		return handle(req, func(input shareddto.ListIssuesQuery) (any, error) {
 			issues, err := corecommands.ListIssuesByStream(ctx, h.core, input.StreamID)
-			return filterByTags(issues, err, input.Tags, func(i sharedtypes.Issue) []string { return i.Tags })
+			return filterByTags(
+				issues,
+				err,
+				input.Tags,
+				func(i sharedtypes.Issue) []string { return i.Tags },
+			)
 		}), true
 	case protocol.MethodIssueListAll:
 		return handle(req, func(input shareddto.ListAllQuery) (any, error) {
 			issues, err := corecommands.ListAllIssues(ctx, h.core)
-			return filterByTags(issues, err, input.Tags, func(i sharedtypes.IssueWithMeta) []string { return i.Tags })
+			return filterByTags(
+				issues,
+				err,
+				input.Tags,
+				func(i sharedtypes.IssueWithMeta) []string { return i.Tags },
+			)
 		}), true
 	case protocol.MethodIssueCreate:
 		return handle(req, func(input shareddto.CreateIssueRequest) (any, error) {
@@ -233,11 +243,26 @@ func (h *Handler) handleWorkMethods(
 		}), true
 	case protocol.MethodTagRename:
 		return handle(req, func(input shareddto.TagRenameRequest) (any, error) {
-			return shareddto.OKResponse{OK: true}, corecommands.RenameTag(ctx, h.core, input.From, input.To, input.Merge)
+			return shareddto.OKResponse{
+					OK: true,
+				}, corecommands.RenameTag(
+					ctx,
+					h.core,
+					input.From,
+					input.To,
+					input.Merge,
+				)
 		}), true
 	case protocol.MethodTagSetColor:
 		return handle(req, func(input shareddto.TagSetColorRequest) (any, error) {
-			return shareddto.OKResponse{OK: true}, corecommands.SetTagColor(ctx, h.core, input.Name, input.Color)
+			return shareddto.OKResponse{
+					OK: true,
+				}, corecommands.SetTagColor(
+					ctx,
+					h.core,
+					input.Name,
+					input.Color,
+				)
 		}), true
 	case protocol.MethodTagDelete:
 		return handle(req, func(input shareddto.TagNameRequest) (any, error) {
@@ -336,17 +361,32 @@ func (h *Handler) handleWorkMethods(
 	case protocol.MethodHabitList:
 		return handle(req, func(input shareddto.ListHabitsQuery) (any, error) {
 			habits, err := corecommands.ListHabitsByStream(ctx, h.core, input.StreamID)
-			return filterByTags(habits, err, input.Tags, func(h sharedtypes.Habit) []string { return h.Tags })
+			return filterByTags(
+				habits,
+				err,
+				input.Tags,
+				func(h sharedtypes.Habit) []string { return h.Tags },
+			)
 		}), true
 	case protocol.MethodHabitListAll:
 		return handle(req, func(input shareddto.ListAllQuery) (any, error) {
 			habits, err := corecommands.ListAllHabits(ctx, h.core)
-			return filterByTags(habits, err, input.Tags, func(h sharedtypes.HabitWithMeta) []string { return h.Tags })
+			return filterByTags(
+				habits,
+				err,
+				input.Tags,
+				func(h sharedtypes.HabitWithMeta) []string { return h.Tags },
+			)
 		}), true
 	case protocol.MethodHabitListDue:
 		return handle(req, func(input shareddto.ListHabitsDueQuery) (any, error) {
 			habits, err := corecommands.ListHabitsDueForDate(ctx, h.core, input.Date)
-			return filterByTags(habits, err, input.Tags, func(h sharedtypes.HabitDailyItem) []string { return h.Tags })
+			return filterByTags(
+				habits,
+				err,
+				input.Tags,
+				func(h sharedtypes.HabitDailyItem) []string { return h.Tags },
+			)
 		}), true
 	case protocol.MethodHabitCreate:
 		return handle(req, func(input shareddto.CreateHabitRequest) (any, error) {
@@ -512,8 +552,8 @@ func (h *Handler) handleWorkMethods(
 			return corecommands.ComputeDashboardWindowSummary(ctx, h.core, input)
 		}), true
 	case protocol.MethodDashboardDayAlignment, protocol.MethodDashboardDayAlignmentRange:
- return h.handleAlignment(ctx, req), true
- case protocol.MethodDashboardFocusScore:
+		return h.handleAlignment(ctx, req), true
+	case protocol.MethodDashboardFocusScore:
 		return handle(req, func(input shareddto.DashboardSummaryQuery) (any, error) {
 			return corecommands.ComputeFocusScoreSummary(ctx, h.core, input)
 		}), true
@@ -691,7 +731,12 @@ func (h *Handler) notifyExportCompleted(
 }
 
 // filterByTags keeps the items that pass filter, when one is given.
-func filterByTags[T any](items []T, err error, filter *sharedtypes.TagFilter, tags func(T) []string) (any, error) {
+func filterByTags[T any](
+	items []T,
+	err error,
+	filter *sharedtypes.TagFilter,
+	tags func(T) []string,
+) (any, error) {
 	if err != nil || filter == nil || filter.Empty() {
 		return items, err
 	}

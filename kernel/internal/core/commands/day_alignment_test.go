@@ -21,7 +21,19 @@ func TestDayAlignmentRecordsAndHistory(t *testing.T) {
 	}
 	start, end := "2026-11-30T10:00:00Z", "2026-11-30T12:00:00Z"
 	duration := 7200
-	_, e := c.Sessions.CreateCompleted(ctx, sharedtypes.Session{ID: uuid.NewString(), IssueID: issue.ID, StartTime: start, EndTime: &end, DurationSeconds: &duration}, c.UserID, c.DeviceID, c.Now())
+	_, e := c.Sessions.CreateCompleted(
+		ctx,
+		sharedtypes.Session{
+			ID:              uuid.NewString(),
+			IssueID:         issue.ID,
+			StartTime:       start,
+			EndTime:         &end,
+			DurationSeconds: &duration,
+		},
+		c.UserID,
+		c.DeviceID,
+		c.Now(),
+	)
 	if e != nil {
 		t.Fatal(e)
 	}
@@ -30,7 +42,8 @@ func TestDayAlignmentRecordsAndHistory(t *testing.T) {
 	if e != nil {
 		t.Fatal(e)
 	}
-	if days[0].Score != nil || days[0].RhythmPercent == nil || *days[0].RhythmPercent != 100 || days[1].Status != sharedtypes.DayAlignmentFuture {
+	if days[0].Score != nil || days[0].RhythmPercent == nil || *days[0].RhythmPercent != 100 ||
+		days[1].Status != sharedtypes.DayAlignmentFuture {
 		t.Fatalf("%+v", days)
 	}
 	if e := commitIssueToDailyPlan(ctx, c, issue.ID, "2026-11-30", c.Now()); e != nil {
@@ -50,7 +63,11 @@ func TestDayAlignmentRecordsAndHistory(t *testing.T) {
 	if e := c.CoreSettings.SetSetting(ctx, c.UserID, sharedtypes.CoreSettingsKeyAwayDates, []string{"2026-11-30"}); e != nil {
 		t.Fatal(e)
 	}
-	summary, e := ComputeDayAlignmentSummary(ctx, c, shareddto.DashboardSummaryQuery{Start: "2026-11-30", End: "2026-12-01"})
+	summary, e := ComputeDayAlignmentSummary(
+		ctx,
+		c,
+		shareddto.DashboardSummaryQuery{Start: "2026-11-30", End: "2026-12-01"},
+	)
 	if e != nil || summary.Score != nil || summary.AwayDays != 1 {
 		t.Fatalf("%+v %v", summary, e)
 	}

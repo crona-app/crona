@@ -36,6 +36,12 @@ Configure **Start of Day** and **End of Day** in the TUI Settings view. Each sch
 
 Start of Day is enabled at `00:00` by default. End of Day is disabled by default. The daemon evaluates these schedules, records each occurrence so a restart cannot duplicate it, and routes End of Day notifications through the normal local alert system. Schedules are daemon-owned and only run while `crona-daemon` is running.
 
+## Boundaries and Day Alignment
+
+Protocol 2.0 also uses enabled Start of Day and End of Day settings as the intended work window for Day Alignment. Any recorded work inside that window counts equally; starting exactly at its opening or filling its entire duration does not increase alignment. Overnight windows are supported. Both boundaries must be enabled and different for rhythm to be assessed.
+
+This reuses the existing settings: it adds no intention field to issues or plans. Breaks do not need to be recorded. Existing Away dates are excluded from scores and averages. Historical calculations use current settings and timezone, so changing boundaries can change past alignment results.
+
 ## Tune the sound
 
 You can adjust how notifications behave per alert type:

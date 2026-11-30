@@ -262,6 +262,8 @@ Streak behavior notes:
 | Method | Request | Result | Notes |
 | --- | --- | --- | --- |
 | `dashboard.window` | `dto.DashboardWindowQuery` | dashboard window object | Shared dashboard data for a range and optional scope. |
+| `dashboard.day_alignment` | `dto.DashboardSummaryQuery` | day alignment summary | Protocol 2.0; equal daily means, nullable plan/rhythm/combined values and sample counts. Whole-day queries only. |
+| `dashboard.day_alignment_range` | `dto.DateRangeQuery` | day alignment days | Protocol 2.0; explicit assessed/partial/not_assessed/away/future rows, nullable scores, timing/data basis and reasons. |
 | `dashboard.focus_score` | `dto.DashboardSummaryQuery` | focus score summary | Focus scoring summary; `targetWorkedSeconds` is the sum of estimates on issues due in the requested date range, or `0` when none are estimated. The response also includes a cause-oriented `reason` (`no_activity`, `under_target`, `needs_breaks`, `balanced`, or `overextended`). |
 | `dashboard.focus_score_range` | `dto.DateRangeQuery` | array of `types.FocusScoreRangeDay` | One focus-score entry per calendar date in the inclusive requested range. Each entry includes the date, score, level, cause-oriented reason, and whether the day has score data. |
 | `dashboard.distribution` | `dto.DashboardSummaryQuery` | distribution summary | Time distribution summary. `groupBy` is `repo`, `stream`, `issue`, `segment_type`, or `tag`. With `tag`, a session counts toward every tag on its issue (untagged sessions fall under `untagged`), so rows can add up to more than `totalSeconds`. An optional `tags` filter (`{any, none}`) limits the issues counted. |
