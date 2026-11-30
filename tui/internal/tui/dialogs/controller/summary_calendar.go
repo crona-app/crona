@@ -1,13 +1,13 @@
 package controller
 
 import (
-	"fmt"
 	"strings"
 	"time"
 
 	shareddatefmt "crona.work/shared/datefmt"
 	sharedtypes "crona.work/shared/types"
 	viewcalendar "crona.work/tui/internal/tui/views/calendar"
+	viewtypes "crona.work/tui/internal/tui/views/types"
 
 	"github.com/charmbracelet/lipgloss"
 )
@@ -79,56 +79,15 @@ func renderSummaryDayCell(
 	date, selected, today, month time.Time,
 	cellWidth int,
 ) string {
-	iso := date.Format("2006-01-02")
-	isAway := containsDate(state.DueDateAwayDates, iso)
-	isFuture := !today.IsZero() && date.After(today)
-	isSelected := date.Equal(selected)
-	dayStyle := theme.StyleNormal
-	if date.Month() != month.Month() {
-		dayStyle = theme.StyleDim
-	}
-	if isFuture {
-		dayStyle = theme.StyleDim
-	}
-	if isAway {
-		dayStyle = dayStyle.Foreground(theme.ColorGreen)
-	}
-	if isSelected {
-		dayStyle = theme.StyleCursor
-	}
-	label := dayStyle.Render(fmt.Sprintf("%-2d", date.Day()))
-	value := theme.StyleDim.Render("—")
-	if isAway {
-		value = theme.StyleNormal.Foreground(theme.ColorGreen).Render(viewcalendar.AwayLabel(cellWidth - 2))
-	} else if score, ok := state.CalendarScores[iso]; ok && score.HasData && !isFuture {
-		color := theme.ColorYellow
-		if score.Score >= 75 {
-			color = theme.ColorGreen
-		} else if score.Score < 45 {
-			color = theme.ColorRed
-		}
-		value = lipgloss.NewStyle().Foreground(color).Bold(true).Render(fmt.Sprintf("%3d", score.Score))
-	} else if !isFuture && date.Month() == month.Month() {
-		value = theme.StyleDim.Render("…")
-	}
-	border := theme.ColorDim
-	if isToday(date, today) {
-		border = theme.ColorYellow
-	}
-	if isSelected {
-		border = theme.ColorCyan
-	}
-	return lipgloss.NewStyle().
-		Width(cellWidth).
-		Height(2).
-		PaddingLeft(1).
-		PaddingRight(1).
-		Border(lipgloss.RoundedBorder()).
-		BorderForeground(border).
-		Render(label + "\n" + value)
+	return viewcalendar.DayBox(viewtypes.Theme{
+		ColorDim: theme.ColorDim, ColorYellow: theme.ColorYellow, ColorCyan: theme.ColorCyan,
+		ColorGreen: theme.ColorGreen, ColorRed: theme.ColorRed,
+		StyleNormal: theme.StyleNormal, StyleDim: theme.StyleDim, StyleCursor: theme.StyleCursor,
+	}, viewcalendar.ScoreSelection{
+		AwayDates: state.DueDateAwayDates, Scores: state.CalendarScores,
+		WorkedSeconds: state.CalendarWork, Heatmap: state.CalendarHeatmap, Metric: state.CalendarMetric,
+	}, date, selected, today, month, cellWidth)
 }
-
-func isToday(date, today time.Time) bool { return !today.IsZero() && date.Equal(today) }
 
 func containsDate(values []string, target string) bool {
 	for _, value := range values {

@@ -14,6 +14,7 @@ import (
 	"crona.work/tui/internal/tui/views"
 	viewchrome "crona.work/tui/internal/tui/views/chrome"
 	viewrenderer "crona.work/tui/internal/tui/views/renderer"
+	"crona.work/tui/internal/tui/views/settingsmeta"
 
 	"github.com/charmbracelet/bubbles/textinput"
 	tea "github.com/charmbracelet/bubbletea"
@@ -609,7 +610,12 @@ func TestSettingsAndAlertsViewsShowSeparatedAlertControls(t *testing.T) {
 		}
 	}
 
-	state.Cursors["settings"] = 15
+	for i, row := range settingsmeta.Rows(state.Settings) {
+		if row.Label == "Rest & Streak Protection" {
+			state.Cursors["settings"] = i
+			break
+		}
+	}
 	rendered = support.RenderSettings(state)
 	for _, want := range []string{"Rest & Streak Protection", "All streaks"} {
 		if !strings.Contains(rendered, want) {
@@ -617,7 +623,12 @@ func TestSettingsAndAlertsViewsShowSeparatedAlertControls(t *testing.T) {
 		}
 	}
 
-	state.Cursors["settings"] = 17
+	for i, row := range settingsmeta.Rows(state.Settings) {
+		if row.Label == "Wipe Runtime Data" {
+			state.Cursors["settings"] = i
+			break
+		}
+	}
 	rendered = support.RenderSettings(state)
 	for _, want := range []string{" DANGER", "Wipe Runtime Data", "Destructive"} {
 		if !strings.Contains(rendered, want) {

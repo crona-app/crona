@@ -44,6 +44,8 @@ var DefaultCoreSettings = map[string]any{
 	"tagFilters":                   map[string]string{},
 	"collapsedPanes":               []string{},
 	"promptGlyphMode":              "emoji",
+	"calendarHeatmap":              false,
+	"calendarMetric":               "focus_score",
 	"onboardingCompleted":          false,
 	"usageTelemetryEnabled":        false,
 	"errorReportingEnabled":        false,

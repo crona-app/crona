@@ -78,6 +78,7 @@ type SummarySnapshot struct {
 	Streaks        *StreakSummary
 	Focus          *FocusScoreSummary
 	Metrics        *DailyMetricsDay
+	CalendarWork   map[string]int
 	CalendarScores map[string]FocusScoreRangeDay
 	// RecentUpdates holds the shown day's latest issue operations, newest first.
 	RecentUpdates            []Op

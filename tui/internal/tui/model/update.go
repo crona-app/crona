@@ -42,7 +42,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		m.checkInHistoryStale = true
 		load := m.syncCheckInHistory(false)
-		return m, batchCmds(load, commands.LoadWellbeingDay(m.client, m.currentDate()), commands.LoadSummarySnapshot(m.client, m.currentDate()), commands.RequestRollupRefresh())
+		return m, batchCmds(
+			load,
+			commands.LoadWellbeingDay(m.client, m.currentDate()),
+			commands.LoadSummarySnapshot(m.client, m.currentDate()),
+			commands.RequestRollupRefresh(),
+		)
 	}
 	if event, ok := msg.(commands.KernelEventMsg); ok {
 		switch event.Event.Type {
@@ -55,13 +60,15 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 	}
 	if loaded, ok := msg.(commands.DetailIssueHistoryLoadedMsg); ok {
-		if loaded.IssueID == m.detailSessionsIssueID && loaded.Generation == m.detailSessionsGeneration {
+		if loaded.IssueID == m.detailSessionsIssueID &&
+			loaded.Generation == m.detailSessionsGeneration {
 			m.detailSessions = loaded.Sessions
 		}
 		return m.refreshItemDetailDialog(), nil
 	}
 	if loaded, ok := msg.(commands.DetailHabitHistoryLoadedMsg); ok {
-		if loaded.HabitID == m.detailHistoryHabitID && loaded.Generation == m.detailHabitHistoryGeneration {
+		if loaded.HabitID == m.detailHistoryHabitID &&
+			loaded.Generation == m.detailHabitHistoryGeneration {
 			m.detailHabitHistory = loaded.Completions
 		}
 		return m.refreshItemDetailDialog(), nil
@@ -114,7 +121,8 @@ func (m *Model) syncDetailSessions() tea.Cmd {
 		}
 	}
 	var id int64
-	if snapshot.Pane == PaneIssues && ((m.view == ViewDaily && m.dailyDetailFocus && !m.dailyDetailSummary) || itemModal || workPane) {
+	if snapshot.Pane == PaneIssues &&
+		((m.view == ViewDaily && m.dailyDetailFocus && !m.dailyDetailSummary) || itemModal || workPane) {
 		if issue, ok := selectionpkg.SelectedIssue(snapshot); ok {
 			id = issue.ID
 		}
@@ -127,11 +135,15 @@ func (m *Model) syncDetailSessions() tea.Cmd {
 		}
 		m.detailSessionsIssueID, m.detailSessions = id, nil
 		if id != 0 && m.client != nil {
-			cmds = append(cmds, commands.LoadDetailIssueHistory(m.client, id, m.detailSessionsGeneration))
+			cmds = append(
+				cmds,
+				commands.LoadDetailIssueHistory(m.client, id, m.detailSessionsGeneration),
+			)
 		}
 	}
 	var habitID int64
-	if snapshot.Pane == PaneHabits && ((m.view == ViewDaily && m.dailyDetailFocus && !m.dailyDetailSummary) || itemModal || workPane) {
+	if snapshot.Pane == PaneHabits &&
+		((m.view == ViewDaily && m.dailyDetailFocus && !m.dailyDetailSummary) || itemModal || workPane) {
 		if habit, ok := selectionpkg.SelectedDailyHabit(snapshot); ok {
 			habitID = habit.ID
 		} else if habit, ok := selectionpkg.SelectedHabit(snapshot); ok {
@@ -145,7 +157,10 @@ func (m *Model) syncDetailSessions() tea.Cmd {
 		}
 		m.detailHistoryHabitID, m.detailHabitHistory = habitID, nil
 		if habitID != 0 && m.client != nil {
-			cmds = append(cmds, commands.LoadDetailHabitHistory(m.client, habitID, m.detailHabitHistoryGeneration))
+			cmds = append(
+				cmds,
+				commands.LoadDetailHabitHistory(m.client, habitID, m.detailHabitHistoryGeneration),
+			)
 		}
 	}
 	return tea.Batch(cmds...)
@@ -329,6 +344,9 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		if m.summarySnapshot != nil && msg.Snapshot.CalendarScores == nil {
 			msg.Snapshot.CalendarScores = m.summarySnapshot.CalendarScores
 		}
+		if m.summarySnapshot != nil && msg.Snapshot.CalendarWork == nil {
+			msg.Snapshot.CalendarWork = m.summarySnapshot.CalendarWork
+		}
 		m.summarySnapshot = msg.Snapshot
 		// A fresh snapshot means the day's work may have changed too.
 		m, workCmd := m.ensureWorkBreakdown(true)
@@ -359,6 +377,12 @@ func (m Model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		}
 		for _, score := range msg.Scores {
 			m.summarySnapshot.CalendarScores[score.Date] = score
+		}
+		if m.summarySnapshot.CalendarWork == nil {
+			m.summarySnapshot.CalendarWork = map[string]int{}
+		}
+		for _, day := range msg.Metrics {
+			m.summarySnapshot.CalendarWork[day.Date] = day.WorkedSeconds
 		}
 		return m, nil
 	case commands.DailyCheckInLoadedMsg:

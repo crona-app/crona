@@ -28,8 +28,10 @@ func (m Model) viewContentState(
 	sessionIssue := activeIssue
 	dailyIssues := selectionpkg.DailyScopedIssues(snapshot)
 	dailyTaskCounts := map[string]int{
-		"overdue":  len(selectionpkg.DailySectionIssues(snapshot, uistate.DailyTaskSectionOverdue)),
-		"upcoming": len(selectionpkg.DailySectionIssues(snapshot, uistate.DailyTaskSectionUpcoming)),
+		"overdue": len(selectionpkg.DailySectionIssues(snapshot, uistate.DailyTaskSectionOverdue)),
+		"upcoming": len(
+			selectionpkg.DailySectionIssues(snapshot, uistate.DailyTaskSectionUpcoming),
+		),
 	}
 	dailyBacklogCount := 0
 	for _, issue := range snapshot.AllIssues {
@@ -275,7 +277,12 @@ func (m Model) dialogRenderState() dialogstate.State {
 		)
 		if state.Parent == "" {
 			state.PenaltyHint = itemdetail.RescheduleHint(m.dailyPlan, state.IssueID)
-			if itemdetail.RescheduleCarries(m.dailyPlan, state.IssueID, m.currentLogicalDate(), m.settings) {
+			if itemdetail.RescheduleCarries(
+				m.dailyPlan,
+				state.IssueID,
+				m.currentLogicalDate(),
+				m.settings,
+			) {
 				state.DateTitle = "Carry Over To"
 				state.PenaltyHint = "Worked on today, so this carries it over instead of postponing it."
 			}
@@ -283,8 +290,14 @@ func (m Model) dialogRenderState() dialogstate.State {
 	}
 	if m.dialog == "summary_calendar" {
 		state.CalendarScores = nil
+		state.CalendarWork = nil
+		if m.settings != nil {
+			state.CalendarHeatmap = m.settings.CalendarHeatmap
+			state.CalendarMetric = m.settings.CalendarMetric
+		}
 		if m.summarySnapshot != nil {
 			state.CalendarScores = m.summarySnapshot.CalendarScores
+			state.CalendarWork = m.summarySnapshot.CalendarWork
 		}
 		state = dialogstate.PopulateSummaryCalendarPresentation(
 			dialogControllerTheme(layoutpkg.DialogTheme()),

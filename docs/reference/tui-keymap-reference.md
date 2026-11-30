@@ -102,6 +102,8 @@ On wide terminals (160 columns or more), the side column shows the calendar, a p
 - `x`: Stop session (opens summary prompt).
 - `i`: Focus active issue details.
 
+Calendar appearance is configurable in **Settings → Calendar**. **Calendar Heatmap** shades days by the selected **Calendar Metric**: Focus Score or Working Time. Working time is total tracked work, shown as `2h37m`; narrow boxes round to hours. Working-time heatmap colors progress from dark green at 0h to bright green at 8h. Above 8h, colors switch to yellow and blend toward red at 24h. Values beyond 24h stay red. Focus scores run from red at 0 through yellow at 50 to green at 100. These preferences apply to Today’s month/week calendar and the Summary Calendar (`C`), and persist between launches.
+
 ### Calendar Range Picker (Rollup View)
 - `S`: Set range start date.
 - `E`: Set range end date.

@@ -141,6 +141,9 @@ type State struct {
 	DateMonth         string
 	DateGrid          string
 	CalendarScores    map[string]api.FocusScoreRangeDay
+	CalendarWork      map[string]int
+	CalendarHeatmap   bool
+	CalendarMetric    sharedtypes.CalendarMetric
 	ProtectionStep    int
 	ProtectionCursor  int
 	// ConfirmDiscard asks "Discard changes?" before esc closes a dialog whose state differs

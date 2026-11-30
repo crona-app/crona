@@ -201,6 +201,8 @@ type CoreSettingsModel struct {
 	TagFilters            string `bun:"tag_filters,notnull,type:text,default:'{}'"`
 	CollapsedPanes        string `bun:"collapsed_panes,notnull,type:text,default:'[]'"`
 	PromptGlyphMode       string `bun:"prompt_glyph_mode,notnull,type:text"`
+	CalendarHeatmap       bool   `bun:"calendar_heatmap,notnull,type:integer,default:0"`
+	CalendarMetric        string `bun:"calendar_metric,notnull,type:text,default:'focus_score'"`
 	OnboardingCompleted   bool   `bun:"onboarding_completed,notnull,type:integer"`
 	UsageTelemetryEnabled bool   `bun:"usage_telemetry_enabled,notnull,type:integer"`
 	ErrorReportingEnabled bool   `bun:"error_reporting_enabled,notnull,type:integer"`

@@ -40,7 +40,12 @@ func collapsedPane(theme types.Theme, title, pane string, width int, keys ...str
 
 // scoreCalendarLines is the Summary Calendar for the shown date, boxed as the C dialog draws
 // it; week keeps only the shown week.
-func scoreCalendarLines(theme types.Theme, state types.ContentState, width int, week bool) []string {
+func scoreCalendarLines(
+	theme types.Theme,
+	state types.ContentState,
+	width int,
+	week bool,
+) []string {
 	lines := viewcalendar.ScoreGrid(theme, scoreSelection(state), max(1, width-2*panePad), week)
 	if len(lines) == 0 {
 		return nil
@@ -55,11 +60,14 @@ func scoreSelection(state types.ContentState) viewcalendar.ScoreSelection {
 		selection.Today = state.Health.CurrentDate
 	}
 	if state.Settings != nil {
+		selection.Heatmap = state.Settings.CalendarHeatmap
+		selection.Metric = state.Settings.CalendarMetric
 		selection.WeekStart = state.Settings.WeekStart
 		selection.AwayDates = state.Settings.AwayDates
 	}
 	if state.SummarySnapshot != nil {
 		selection.Scores = state.SummarySnapshot.CalendarScores
+		selection.WorkedSeconds = state.SummarySnapshot.CalendarWork
 	}
 	return selection
 }
@@ -152,8 +160,16 @@ func weekPane(theme types.Theme, state types.ContentState, width, height int) (s
 		lines = []string{" " + viewcalendar.ScoreWeek(theme, scoreSelection(state), width-2)}
 	}
 	return viewchrome.RenderSection(theme, viewchrome.Section{
-		Title:  "Week",
-		Meta:   viewchrome.KeyHint(theme, "C", "month") + "  " + foldHint(theme, uistate.CollapseDailyCalendar, "hide"),
+		Title: "Week",
+		Meta: viewchrome.KeyHint(
+			theme,
+			"C",
+			"month",
+		) + "  " + foldHint(
+			theme,
+			uistate.CollapseDailyCalendar,
+			"hide",
+		),
 		Width:  width,
 		Height: len(lines) + 1,
 		Lines:  lines,

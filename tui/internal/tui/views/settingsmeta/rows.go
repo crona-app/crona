@@ -66,6 +66,16 @@ func RowsWithTimezone(settings *sharedtypes.CoreSettings, timezone string) []Row
 		},
 		{Section: "Dates", Label: "Week Start", Value: weekStartLabel(settings.WeekStart)},
 		{Section: "Dates", Label: "Prompt Glyphs", Value: promptGlyphModeLabel(settings)},
+		{
+			Section: "Calendar",
+			Label:   "Calendar Heatmap",
+			Value:   enabledDisabled(settings.CalendarHeatmap),
+		},
+		{
+			Section: "Calendar",
+			Label:   "Calendar Metric",
+			Value:   calendarMetricLabel(settings.CalendarMetric),
+		},
 		{Section: "Recovery", Label: "Away Mode", Value: enabledDisabled(settings.AwayModeEnabled)},
 		{
 			Section: "Recovery",
@@ -80,7 +90,11 @@ func RowsWithTimezone(settings *sharedtypes.CoreSettings, timezone string) []Row
 			Label:   "High-Risk Threshold",
 			Value:   fmt.Sprintf("%.1f", settings.PlanHighRiskThreshold()),
 		},
-		{Section: "Recovery", Label: "Carry Over", Value: enabledDisabled(settings.CarryOverEnabled)},
+		{
+			Section: "Recovery",
+			Label:   "Carry Over",
+			Value:   enabledDisabled(settings.CarryOverEnabled),
+		},
 		{
 			Section: "Recovery",
 			Label:   "Carry Threshold",
@@ -96,8 +110,16 @@ func RowsWithTimezone(settings *sharedtypes.CoreSettings, timezone string) []Row
 			Label:   "Rest & Streak Protection",
 			Value:   restProtectionLabel(settings),
 		},
-		{Section: "Wellbeing", Label: "Sleep Target", Value: hoursMinutes(settings.SleepTargetMinutes)},
-		{Section: "Wellbeing", Label: "Screen Time Limit", Value: hoursMinutes(settings.ScreenTimeLimitMins)},
+		{
+			Section: "Wellbeing",
+			Label:   "Sleep Target",
+			Value:   hoursMinutes(settings.SleepTargetMinutes),
+		},
+		{
+			Section: "Wellbeing",
+			Label:   "Screen Time Limit",
+			Value:   hoursMinutes(settings.ScreenTimeLimitMins),
+		},
 		{
 			Section: "Privacy",
 			Label:   "Privacy & Diagnostics",
@@ -451,4 +473,11 @@ func hoursMinutes(minutes int) string {
 		return fmt.Sprintf("%dh", minutes/60)
 	}
 	return fmt.Sprintf("%dh%02dm", minutes/60, minutes%60)
+}
+
+func calendarMetricLabel(metric sharedtypes.CalendarMetric) string {
+	if sharedtypes.NormalizeCalendarMetric(metric) == sharedtypes.CalendarMetricWorkingTime {
+		return "Working Time"
+	}
+	return "Focus Score"
 }

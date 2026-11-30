@@ -81,6 +81,14 @@ var settingsHelp = map[string]viewchrome.RowHelp{
 		Description: "First day of the week for Review, calendars and week totals.",
 		Options:     []string{"Monday", "Sunday"}, Keys: change,
 	},
+	"Calendar Heatmap": {
+		Description: "Work: darker to brighter greens up to 8h, then yellow to red at 24h. Score: red to green.",
+		Options:     toggle, Keys: change,
+	},
+	"Calendar Metric": {
+		Description: "Daily value in Today and Summary Calendar. Narrow boxes round working time to hours.",
+		Options:     []string{"Focus Score", "Working Time"}, Keys: change,
+	},
 	"Prompt Glyphs": {
 		Description: "Symbols used in prompts and markers. ASCII suits limited terminals.",
 		Options:     []string{"Emoji", "Unicode", "ASCII"}, Keys: change,

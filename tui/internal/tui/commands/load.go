@@ -284,7 +284,8 @@ func LoadSummarySnapshot(c *api.Client, date string) tea.Cmd {
 		}
 		if recent, err := c.ListDailyCheckIns(shiftISODate(date, -365), date); err == nil {
 			for _, item := range recent {
-				if item.Date <= date && (item.Date > lastCheckIn || (item.Date == lastCheckIn && lastCheckInAt == "")) {
+				if item.Date <= date &&
+					(item.Date > lastCheckIn || (item.Date == lastCheckIn && lastCheckInAt == "")) {
 					lastCheckIn, lastCheckInAt = item.Date, item.CreatedAt
 				}
 			}
@@ -317,6 +318,14 @@ func LoadSummarySnapshot(c *api.Client, date string) tea.Cmd {
 		if err != nil {
 			return ErrMsg{Err: err, Operation: "load summary calendar scores"}
 		}
+		calendarMetrics, err := c.GetMetricsRange(monthStart, monthEnd)
+		if err != nil {
+			return ErrMsg{Err: err, Operation: "load summary calendar working time"}
+		}
+		calendarWork := make(map[string]int, len(calendarMetrics))
+		for _, day := range calendarMetrics {
+			calendarWork[day.Date] = day.WorkedSeconds
+		}
 		calendarScores := make(map[string]api.FocusScoreRangeDay, len(scores))
 		for _, score := range scores {
 			calendarScores[score.Date] = score
@@ -338,6 +347,7 @@ func LoadSummarySnapshot(c *api.Client, date string) tea.Cmd {
 			Focus:                    focus,
 			Metrics:                  metrics,
 			CalendarScores:           calendarScores,
+			CalendarWork:             calendarWork,
 			RecentUpdates:            updates,
 			UpdateTitles:             titles,
 			RecentUpdatesUnavailable: updatesErr != nil,
@@ -351,7 +361,16 @@ func LoadSummaryCalendarScores(c *api.Client, start, end string) tea.Cmd {
 		if err != nil {
 			return ErrMsg{Err: err, Operation: "load summary calendar scores"}
 		}
-		return SummaryCalendarScoresLoadedMsg{Start: start, End: end, Scores: scores}
+		metrics, err := c.GetMetricsRange(start, end)
+		if err != nil {
+			return ErrMsg{Err: err, Operation: "load summary calendar working time"}
+		}
+		return SummaryCalendarScoresLoadedMsg{
+			Start:   start,
+			End:     end,
+			Scores:  scores,
+			Metrics: metrics,
+		}
 	}
 }
 
@@ -436,7 +455,11 @@ func LoadDetailHabitHistory(c *api.Client, habitID int64, generation uint64) tea
 				own = append(own, completion)
 			}
 		}
-		return DetailHabitHistoryLoadedMsg{HabitID: habitID, Completions: own, Generation: generation}
+		return DetailHabitHistoryLoadedMsg{
+			HabitID:     habitID,
+			Completions: own,
+			Generation:  generation,
+		}
 	}
 }
 
@@ -460,7 +483,11 @@ func LoadDetailIssueHistory(c *api.Client, issueID int64, generation uint64) tea
 			logger.Errorf("loadDetailIssueHistory(%d): %v", issueID, err)
 			return ErrMsg{Err: err}
 		}
-		return DetailIssueHistoryLoadedMsg{IssueID: issueID, Sessions: sessions, Generation: generation}
+		return DetailIssueHistoryLoadedMsg{
+			IssueID:    issueID,
+			Sessions:   sessions,
+			Generation: generation,
+		}
 	}
 }
 
@@ -778,7 +805,12 @@ type WorkBreakdownLoadedMsg struct {
 	Summary *api.TimeDistributionSummary
 }
 
-func LoadWorkBreakdown(c *api.Client, key, start, end, group string, repoID, streamID *int64, tag string) tea.Cmd {
+func LoadWorkBreakdown(
+	c *api.Client,
+	key, start, end, group string,
+	repoID, streamID *int64,
+	tag string,
+) tea.Cmd {
 	return func() tea.Msg {
 		summary, err := c.GetWorkBreakdown(start, end, group, repoID, streamID, tag)
 		if err != nil {

@@ -80,3 +80,18 @@ func TestSummaryCalendarCursorStaysInsideValidMonthAndToday(t *testing.T) {
 		t.Fatalf("expected future date to be skipped, got %q", state.DateCursorValue)
 	}
 }
+
+func TestSummaryCalendarShowsWorkingTime(t *testing.T) {
+	state := OpenSummaryCalendar(State{}, "2026-08-18")
+	state.Width = 135
+	state.CalendarMetric = sharedtypes.CalendarMetricWorkingTime
+	state.CalendarWork = map[string]int{"2026-08-18": 9000}
+	state.CalendarScores = map[string]api.FocusScoreRangeDay{
+		"2026-08-18": {Score: 82, HasData: true},
+	}
+	state = PopulateSummaryCalendarPresentation(Theme{}, state, "2026-08-18")
+	text := ansi.Strip(state.DateGrid)
+	if !strings.Contains(text, "2h30m") || strings.Contains(text, "82") {
+		t.Fatalf("expected work instead of score: %s", text)
+	}
+}

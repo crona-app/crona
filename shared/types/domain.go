@@ -368,6 +368,8 @@ const (
 	CoreSettingsKeyTagFilters            CoreSettingsKey = "tagFilters"
 	CoreSettingsKeyCollapsedPanes        CoreSettingsKey = "collapsedPanes"
 	CoreSettingsKeyPromptGlyphMode       CoreSettingsKey = "promptGlyphMode"
+	CoreSettingsKeyCalendarHeatmap       CoreSettingsKey = "calendarHeatmap"
+	CoreSettingsKeyCalendarMetric        CoreSettingsKey = "calendarMetric"
 	CoreSettingsKeyOnboardingCompleted   CoreSettingsKey = "onboardingCompleted"
 	CoreSettingsKeyUsageTelemetryEnabled CoreSettingsKey = "usageTelemetryEnabled"
 	CoreSettingsKeyErrorReportingEnabled CoreSettingsKey = "errorReportingEnabled"
@@ -1415,6 +1417,8 @@ type CoreSettings struct {
 	// CollapsedPanes are the TUI panes the user has collapsed, as "view/pane" keys.
 	CollapsedPanes        []string                `json:"collapsedPanes,omitempty"`
 	PromptGlyphMode       PromptGlyphMode         `json:"promptGlyphMode"`
+	CalendarHeatmap       bool                    `json:"calendarHeatmap"`
+	CalendarMetric        CalendarMetric          `json:"calendarMetric"`
 	OnboardingCompleted   bool                    `json:"onboardingCompleted"`
 	UsageTelemetryEnabled bool                    `json:"usageTelemetryEnabled"`
 	ErrorReportingEnabled bool                    `json:"errorReportingEnabled"`

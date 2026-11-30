@@ -125,6 +125,26 @@ func handleAdjustSelectedSetting(s State, deps Deps, dir int) (tea.Model, tea.Cm
 			streamID,
 			s.Date,
 		), true
+	case "Calendar Heatmap":
+		return s, deps.PatchSetting(
+			sharedtypes.CoreSettingsKeyCalendarHeatmap,
+			!s.Settings.CalendarHeatmap,
+			repoID,
+			streamID,
+			s.Date,
+		), true
+	case "Calendar Metric":
+		metric := sharedtypes.CalendarMetricWorkingTime
+		if sharedtypes.NormalizeCalendarMetric(s.Settings.CalendarMetric) == metric {
+			metric = sharedtypes.CalendarMetricFocusScore
+		}
+		return s, deps.PatchSetting(
+			sharedtypes.CoreSettingsKeyCalendarMetric,
+			metric,
+			repoID,
+			streamID,
+			s.Date,
+		), true
 	case "Week Start":
 		return s, deps.PatchSetting(
 			sharedtypes.CoreSettingsKeyWeekStart,
@@ -168,7 +188,10 @@ func handleAdjustSelectedSetting(s State, deps Deps, dir int) (tea.Model, tea.Cm
 	case "Sleep Target":
 		return s, deps.PatchSetting(
 			sharedtypes.CoreSettingsKeySleepTargetMinutes,
-			min(max(s.Settings.SleepTargetMinutes+15*dir, sharedtypes.MinSleepTargetMinutes), sharedtypes.MaxSleepTargetMinutes),
+			min(
+				max(s.Settings.SleepTargetMinutes+15*dir, sharedtypes.MinSleepTargetMinutes),
+				sharedtypes.MaxSleepTargetMinutes,
+			),
 			repoID,
 			streamID,
 			s.Date,
@@ -176,7 +199,10 @@ func handleAdjustSelectedSetting(s State, deps Deps, dir int) (tea.Model, tea.Cm
 	case "Screen Time Limit":
 		return s, deps.PatchSetting(
 			sharedtypes.CoreSettingsKeyScreenTimeLimitMins,
-			min(max(s.Settings.ScreenTimeLimitMins+15*dir, sharedtypes.MinScreenTimeLimitMinutes), sharedtypes.MaxScreenTimeLimitMinutes),
+			min(
+				max(s.Settings.ScreenTimeLimitMins+15*dir, sharedtypes.MinScreenTimeLimitMinutes),
+				sharedtypes.MaxScreenTimeLimitMinutes,
+			),
 			repoID,
 			streamID,
 			s.Date,
@@ -184,7 +210,10 @@ func handleAdjustSelectedSetting(s State, deps Deps, dir int) (tea.Model, tea.Cm
 	case "Stall After":
 		return s, deps.PatchSetting(
 			sharedtypes.CoreSettingsKeyCarryOverStallAfter,
-			min(max(s.Settings.CarryOverStallAfter+dir, sharedtypes.MinCarryOverStallAfter), sharedtypes.MaxCarryOverStallAfter),
+			min(
+				max(s.Settings.CarryOverStallAfter+dir, sharedtypes.MinCarryOverStallAfter),
+				sharedtypes.MaxCarryOverStallAfter,
+			),
 			repoID,
 			streamID,
 			s.Date,

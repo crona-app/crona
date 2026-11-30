@@ -204,6 +204,14 @@ var coreSettingMetas = map[sharedtypes.CoreSettingsKey]coreSettingMeta{
 		column:    "collapsed_panes",
 		queryKind: coreSettingQueryString,
 	},
+	sharedtypes.CoreSettingsKeyCalendarHeatmap: {
+		column:    "calendar_heatmap",
+		queryKind: coreSettingQueryBool,
+	},
+	sharedtypes.CoreSettingsKeyCalendarMetric: {
+		column:    "calendar_metric",
+		queryKind: coreSettingQueryString,
+	},
 	sharedtypes.CoreSettingsKeyPromptGlyphMode: {
 		column:    "prompt_glyph_mode",
 		queryKind: coreSettingQueryString,
@@ -558,6 +566,8 @@ func (r *CoreSettingsRepository) InitializeDefaults(
 		TagFilters:            mustJSON(sharedconstants.DefaultCoreSettings["tagFilters"]),
 		CollapsedPanes:        mustJSON(sharedconstants.DefaultCoreSettings["collapsedPanes"]),
 		PromptGlyphMode:       sharedconstants.DefaultCoreSettings["promptGlyphMode"].(string),
+		CalendarHeatmap:       sharedconstants.DefaultCoreSettings["calendarHeatmap"].(bool),
+		CalendarMetric:        sharedconstants.DefaultCoreSettings["calendarMetric"].(string),
 		OnboardingCompleted:   sharedconstants.DefaultCoreSettings["onboardingCompleted"].(bool),
 		UsageTelemetryEnabled: sharedconstants.DefaultCoreSettings["usageTelemetryEnabled"].(bool),
 		ErrorReportingEnabled: sharedconstants.DefaultCoreSettings["errorReportingEnabled"].(bool),
@@ -598,6 +608,8 @@ func coreSettingsValueFromColumn(key sharedtypes.CoreSettingsKey, value any) any
 		return sharedtypes.NormalizeDateDisplayPreset(
 			sharedtypes.DateDisplayPreset(toString(value)),
 		)
+	case sharedtypes.CoreSettingsKeyCalendarMetric:
+		return sharedtypes.NormalizeCalendarMetric(sharedtypes.CalendarMetric(toString(value)))
 	case sharedtypes.CoreSettingsKeyPromptGlyphMode:
 		return sharedtypes.NormalizePromptGlyphMode(sharedtypes.PromptGlyphMode(toString(value)))
 	case sharedtypes.CoreSettingsKeyHabitStreakDefs:
@@ -642,8 +654,11 @@ func coreSettingsValueFromColumn(key sharedtypes.CoreSettingsKey, value any) any
 
 func coreSettingsDBValue(key sharedtypes.CoreSettingsKey, value any) (any, error) {
 	switch key {
-	case sharedtypes.CoreSettingsKeyWorkDurationMinutes, sharedtypes.CoreSettingsKeyShortBreakMinutes, sharedtypes.CoreSettingsKeyLongBreakMinutes:
-		if number, ok := value.(float64); ok && (math.IsNaN(number) || math.IsInf(number, 0) || number != math.Trunc(number) || number < 0 || number > float64(sharedtypes.MaxDailyDurationMinutes)) {
+	case sharedtypes.CoreSettingsKeyWorkDurationMinutes,
+		sharedtypes.CoreSettingsKeyShortBreakMinutes,
+		sharedtypes.CoreSettingsKeyLongBreakMinutes:
+		if number, ok := value.(float64); ok &&
+			(math.IsNaN(number) || math.IsInf(number, 0) || number != math.Trunc(number) || number < 0 || number > float64(sharedtypes.MaxDailyDurationMinutes)) {
 			return nil, errors.New("timer setting must be whole minutes between 0 and 1440")
 		}
 		minutes := settingInt(value, -1)
@@ -678,6 +693,10 @@ func coreSettingsDBValue(key sharedtypes.CoreSettingsKey, value any) (any, error
 	case sharedtypes.CoreSettingsKeyDateDisplayPreset:
 		return string(
 			sharedtypes.NormalizeDateDisplayPreset(sharedtypes.DateDisplayPreset(toString(value))),
+		), nil
+	case sharedtypes.CoreSettingsKeyCalendarMetric:
+		return string(
+			sharedtypes.NormalizeCalendarMetric(sharedtypes.CalendarMetric(toString(value))),
 		), nil
 	case sharedtypes.CoreSettingsKeyPromptGlyphMode:
 		return string(
@@ -829,6 +848,10 @@ func (r *CoreSettingsRepository) hydrateCoreSettings(
 		DateDisplayFormat: strings.TrimSpace(row.DateDisplayFormat),
 		TagFilters:        parseStringMap(row.TagFilters),
 		CollapsedPanes:    parseStringSlice(row.CollapsedPanes),
+		CalendarHeatmap:   row.CalendarHeatmap,
+		CalendarMetric: sharedtypes.NormalizeCalendarMetric(
+			sharedtypes.CalendarMetric(row.CalendarMetric),
+		),
 		PromptGlyphMode: sharedtypes.NormalizePromptGlyphMode(
 			sharedtypes.PromptGlyphMode(row.PromptGlyphMode),
 		),
@@ -927,7 +950,8 @@ func settingInt(value any, fallback int) int {
 	return fallback
 }
 
-// clampCarryOverMinMinutes keeps the carry-over threshold within 0–240 minutes; 0 means any session.
+// clampCarryOverMinMinutes keeps the carry-over threshold within 0–240 minutes; 0 means any
+// session.
 func clampCarryOverMinMinutes(value any) int {
 	minutes := settingInt(value, sharedtypes.DefaultCarryOverMinMinutes)
 	return min(max(minutes, 0), sharedtypes.MaxCarryOverMinMinutes)
@@ -1261,5 +1285,8 @@ func clampScreenTimeLimitMinutes(value any) int {
 	if minutes <= 0 {
 		return sharedtypes.DefaultScreenTimeLimitMinutes
 	}
-	return min(max(minutes, sharedtypes.MinScreenTimeLimitMinutes), sharedtypes.MaxScreenTimeLimitMinutes)
+	return min(
+		max(minutes, sharedtypes.MinScreenTimeLimitMinutes),
+		sharedtypes.MaxScreenTimeLimitMinutes,
+	)
 }

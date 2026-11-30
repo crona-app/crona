@@ -13,20 +13,23 @@ import (
 	"github.com/charmbracelet/lipgloss"
 )
 
-// ScoreSelection is what the compact score calendar shows: the anchor's month, with each
-// past day's focus score.
+// ScoreSelection supplies daily values and display preferences for the calendar.
 type ScoreSelection struct {
-	AnchorDate string
-	Today      string
-	WeekStart  sharedtypes.WeekStart
-	AwayDates  []string
-	Scores     map[string]sharedtypes.FocusScoreRangeDay
+	AnchorDate    string
+	Today         string
+	WeekStart     sharedtypes.WeekStart
+	AwayDates     []string
+	Scores        map[string]sharedtypes.FocusScoreRangeDay
+	WorkedSeconds map[string]int
+	Metric        sharedtypes.CalendarMetric
+	Heatmap       bool
 }
 
 // ScoreGrid is the Summary Calendar as the C dialog draws it: a box per day holding its
 // number and focus score (green 75+, yellow 45-74, red under 45), away days marked, today's
 // box yellow and the shown day's cyan. Over the grid sit the month, then the weekday names;
-// the shown day's box carries its score, so the header doesn't repeat it. week keeps only the shown day's week. It returns nil when even the
+// the shown day's box carries its score, so the header doesn't repeat it. week keeps only the shown
+// day's week. It returns nil when even the
 // narrowest boxes do not fit width.
 func ScoreGrid(theme types.Theme, selection ScoreSelection, width int, week bool) []string {
 	anchor, ok := parseISODate(selection.AnchorDate)
@@ -70,7 +73,18 @@ func ScoreGrid(theme types.Theme, selection ScoreSelection, width int, week bool
 			if day > 0 {
 				cells = append(cells, " ")
 			}
-			cells = append(cells, scoreBox(theme, selection, rowStart.AddDate(0, 0, day), anchor, today, monthStart, cellWidth))
+			cells = append(
+				cells,
+				DayBox(
+					theme,
+					selection,
+					rowStart.AddDate(0, 0, day),
+					anchor,
+					today,
+					monthStart,
+					cellWidth,
+				),
+			)
 		}
 		lines = append(lines, WeekRowLines(theme.StyleDim.Render(WeekLabel(rowStart, weekStart)),
 			strings.Split(lipgloss.JoinHorizontal(lipgloss.Top, cells...), "\n"))...)
@@ -78,9 +92,13 @@ func ScoreGrid(theme types.Theme, selection ScoreSelection, width int, week bool
 	return lines
 }
 
-// scoreBox is one day's box: its number over its score, "Away", "…" while a past day's
-// score loads, or "—" for days without one.
-func scoreBox(theme types.Theme, selection ScoreSelection, date, anchor, today, month time.Time, cellWidth int) string {
+// DayBox renders a date over its selected metric, an away marker, or a loading placeholder.
+func DayBox(
+	theme types.Theme,
+	selection ScoreSelection,
+	date, anchor, today, month time.Time,
+	cellWidth int,
+) string {
 	iso := date.Format("2006-01-02")
 	away := slices.Contains(selection.AwayDates, iso)
 	future := date.After(today)
@@ -95,11 +113,15 @@ func scoreBox(theme types.Theme, selection ScoreSelection, date, anchor, today, 
 		dayStyle = theme.StyleCursor
 	}
 	value := theme.StyleDim.Render("—")
-	switch score, ok := selection.Scores[iso]; {
+	text, intensity, hasData := selection.dayValue(iso, cellWidth-1, false)
+	switch {
 	case away:
 		value = lipgloss.NewStyle().Foreground(theme.ColorGreen).Render(AwayLabel(cellWidth - 2))
-	case ok && score.HasData && !future:
-		value = lipgloss.NewStyle().Foreground(scoreColor(theme, score.Score)).Bold(true).Render(fmt.Sprintf("%3d", score.Score))
+	case hasData && !future:
+		value = lipgloss.NewStyle().
+			Foreground(scoreColor(theme, int(intensity))).
+			Bold(true).
+			Render(text)
 	case !future && date.Month() == month.Month():
 		value = theme.StyleDim.Render("…")
 	}
@@ -110,11 +132,26 @@ func scoreBox(theme types.Theme, selection ScoreSelection, date, anchor, today, 
 	if sameDay(date, anchor) {
 		border = theme.ColorCyan
 	}
-	return lipgloss.NewStyle().
+	box := lipgloss.NewStyle()
+	if selection.Heatmap && hasData && !future && !away {
+		background := selection.heatColor(intensity)
+		box = box.Background(background)
+		dayStyle = dayStyle.Background(background).Foreground(lipgloss.Color("#ffffff"))
+		value = lipgloss.NewStyle().
+			Background(background).
+			Foreground(lipgloss.Color("#ffffff")).
+			Bold(true).
+			Render(text)
+	}
+	if sharedtypes.NormalizeCalendarMetric(
+		selection.Metric,
+	) != sharedtypes.CalendarMetricWorkingTime {
+		box = box.PaddingRight(1)
+	}
+	return box.
 		Width(cellWidth).
 		Height(2).
 		PaddingLeft(1).
-		PaddingRight(1).
 		Border(lipgloss.RoundedBorder()).
 		BorderForeground(border).
 		Render(dayStyle.Render(fmt.Sprintf("%-2d", date.Day())) + "\n" + value)
@@ -187,16 +224,26 @@ func ScoreWeek(theme types.Theme, selection ScoreSelection, width int) string {
 		}
 		value := theme.StyleDim.Render("—")
 		compactValue := value
-		switch score, ok := selection.Scores[iso]; {
+		text, intensity, hasData := selection.dayValue(iso, 0, true)
+		switch {
 		case slices.Contains(selection.AwayDates, iso):
 			away := lipgloss.NewStyle().Foreground(theme.ColorGreen)
 			value, compactValue = away.Render("away"), away.Render("A")
-		case ok && score.HasData && !date.After(today):
-			value = lipgloss.NewStyle().Foreground(scoreColor(theme, score.Score)).Bold(true).Render(fmt.Sprint(score.Score))
-			compactValue = value
+		case hasData && !date.After(today):
+			style := lipgloss.NewStyle().Foreground(scoreColor(theme, int(intensity))).Bold(true)
+			if selection.Heatmap {
+				style = style.Background(selection.heatColor(intensity)).
+					Foreground(lipgloss.Color("#ffffff"))
+			}
+			value = style.Render(text)
+			compactText, _, _ := selection.dayValue(iso, 3, false)
+			compactValue = style.Render(compactText)
 		}
 		days = append(days, dayStyle.Render(fmt.Sprintf("%s %d", names[i], date.Day()))+" "+value)
-		compact = append(compact, dayStyle.Render(fmt.Sprintf("%s%d", names[i], date.Day()))+" "+compactValue)
+		compact = append(
+			compact,
+			dayStyle.Render(fmt.Sprintf("%s%d", names[i], date.Day()))+" "+compactValue,
+		)
 		dates = append(dates, dayStyle.Render(fmt.Sprint(date.Day()))+" "+compactValue)
 	}
 	for _, line := range []string{strings.Join(days, "  "), strings.Join(compact, " "), strings.Join(dates, "  ")} {
