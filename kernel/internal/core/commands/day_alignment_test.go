@@ -72,3 +72,49 @@ func TestDayAlignmentRecordsAndHistory(t *testing.T) {
 		t.Fatalf("%+v %v", summary, e)
 	}
 }
+
+func TestComputeDayAlignmentCountsOverlappingSessionsOnce(t *testing.T) {
+	ctx := context.Background()
+	c, _, issue := newTimerTestContext(t, func() string { return "2026-11-30T20:00:00Z" })
+	c.Location = func() *time.Location { return time.UTC }
+	for key, value := range map[sharedtypes.CoreSettingsKey]any{
+		sharedtypes.CoreSettingsKeyStartOfDay: sharedtypes.DayBoundarySchedule{Enabled: true, DefaultTime: "09:00"},
+		sharedtypes.CoreSettingsKeyEndOfDay:   sharedtypes.DayBoundarySchedule{Enabled: true, DefaultTime: "12:00"},
+	} {
+		if err := c.CoreSettings.SetSetting(ctx, c.UserID, key, value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := commitIssueToDailyPlan(ctx, c, issue.ID, "2026-11-30", c.Now()); err != nil {
+		t.Fatal(err)
+	}
+	for _, pair := range [][2]string{
+		{"2026-11-30T09:00:00Z", "2026-11-30T12:00:00Z"},
+		{"2026-11-30T10:00:00Z", "2026-11-30T13:00:00Z"},
+	} {
+		seconds := 3 * 3600
+		end := pair[1]
+		_, err := c.Sessions.CreateCompleted(ctx, sharedtypes.Session{
+			ID: uuid.NewString(), IssueID: issue.ID, StartTime: pair[0], EndTime: &end,
+			DurationSeconds: &seconds,
+		}, c.UserID, c.DeviceID, c.Now())
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	days, err := ComputeDayAlignmentRange(ctx, c, shareddto.DateRangeQuery{
+		Start: "2026-11-30", End: "2026-11-30",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	day := days[0]
+	if day.WorkedSeconds != 4*3600 || day.PlannedWorkedSeconds != 4*3600 ||
+		day.InsideWindowSeconds != 3*3600 || day.Score == nil || *day.Score != 88 ||
+		day.Status != sharedtypes.DayAlignmentAssessed {
+		t.Fatalf("overlapping sessions should count once: %+v", day)
+	}
+	if len(day.Reasons) != 1 || day.Reasons[0] != sharedtypes.AlignmentOverlapCountedOnce {
+		t.Fatalf("expected an overlap explanation: %+v", day.Reasons)
+	}
+}

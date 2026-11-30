@@ -15,13 +15,13 @@ const (
 type DayAlignmentReason string
 
 const (
-	AlignmentAway              DayAlignmentReason = "away"
-	AlignmentFuture            DayAlignmentReason = "future"
-	AlignmentNoWork            DayAlignmentReason = "no_work"
-	AlignmentNoPlan            DayAlignmentReason = "no_plan"
-	AlignmentMissingBoundaries DayAlignmentReason = "missing_boundaries"
-	AlignmentUnlocatedWork     DayAlignmentReason = "unlocated_work"
-	AlignmentOverlappingWork   DayAlignmentReason = "overlapping_work"
+	AlignmentAway               DayAlignmentReason = "away"
+	AlignmentFuture             DayAlignmentReason = "future"
+	AlignmentNoWork             DayAlignmentReason = "no_work"
+	AlignmentNoPlan             DayAlignmentReason = "no_plan"
+	AlignmentMissingBoundaries  DayAlignmentReason = "missing_boundaries"
+	AlignmentUnlocatedWork      DayAlignmentReason = "unlocated_work"
+	AlignmentOverlapCountedOnce DayAlignmentReason = "overlap_counted_once"
 )
 
 // DayAlignmentDay describes recorded attention and work-window alignment for one logical day.

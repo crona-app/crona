@@ -29,17 +29,37 @@ func alignmentWord(s *sharedtypes.DayAlignmentSummary) string {
 		return "Not assessed"
 	}
 }
+func alignmentPercentColor(theme types.Theme, value *float64) lipgloss.Color {
+	if value == nil {
+		return theme.ColorDim
+	}
+	if *value >= 75 {
+		return theme.ColorGreen
+	}
+	if *value >= 45 {
+		return theme.ColorYellow
+	}
+	return theme.ColorRed
+}
+
 func alignmentColor(theme types.Theme, s *sharedtypes.DayAlignmentSummary) lipgloss.Color {
 	if s == nil || s.Score == nil {
 		return theme.ColorDim
 	}
-	if *s.Score >= 75 {
-		return theme.ColorGreen
+	value := float64(*s.Score)
+	return alignmentPercentColor(theme, &value)
+}
+
+func alignmentPercentGauge(theme types.Theme, label string, value *float64) gauge {
+	if value == nil {
+		return gauge{label: label, value: "—", color: theme.ColorDim}
 	}
-	if *s.Score >= 45 {
-		return theme.ColorYellow
+	return gauge{
+		label:    label,
+		value:    fmt.Sprintf("%.0f%%", *value),
+		fraction: *value / 100,
+		color:    alignmentPercentColor(theme, value),
 	}
-	return theme.ColorRed
 }
 
 // RenderAlignmentFacts explains nullable components without inferring breaks or work quality.
@@ -51,25 +71,12 @@ func RenderAlignmentFacts(
 	if s == nil {
 		return []string{theme.StyleDim.Render("Loading Day Alignment…")}
 	}
-	percent := func(v *float64) string {
-		if v == nil {
-			return "—"
-		}
-		return fmt.Sprintf("%.0f%%", *v)
-	}
-	parts := []string{"Plan " + percent(s.PlanPercent), "Rhythm " + percent(s.RhythmPercent)}
 	if s.Status == sharedtypes.DayAlignmentAway {
 		return []string{theme.StyleDim.Render("Away · excluded from alignment")}
 	}
-	if s.Score == nil {
-		switch {
-		case s.PlanPercent == nil && s.RhythmPercent != nil:
-			parts = append(parts, "no recorded plan")
-		case s.RhythmPercent == nil && s.PlanPercent != nil:
-			parts = append(parts, "boundaries or complete timing unavailable")
-		default:
-			parts = append(parts, "not assessed")
-		}
+	parts := []string{}
+	if s.Provisional {
+		parts = append(parts, "Today so far · finished sessions only")
 	}
 	for _, reason := range s.Reasons {
 		switch reason {
@@ -81,18 +88,13 @@ func RenderAlignmentFacts(
 			parts = append(parts, "configure start/end boundaries")
 		case sharedtypes.AlignmentUnlocatedWork:
 			parts = append(parts, "work timing incomplete")
-		case sharedtypes.AlignmentOverlappingWork:
-			parts = append(parts, "overlapping work recordings")
+		case sharedtypes.AlignmentOverlapCountedOnce:
+			parts = append(parts, "overlapping time counted once")
 		}
 	}
-	if s.Provisional {
-		parts = append(parts, "provisional · ended work only")
+	if len(parts) == 0 {
+		return nil
 	}
-	parts = append(
-		parts,
-		fmt.Sprintf("%d assessed day(s)", s.AssessedDays),
-		"current boundary settings",
-	)
 	return joinWrapped(parts, theme.StyleDim.Render(" · "), width)
 }
 func renderAlignmentVitals(theme types.Theme, snapshot *api.SummarySnapshot, width int) []string {
@@ -108,6 +110,8 @@ func renderAlignmentVitals(theme types.Theme, snapshot *api.SummarySnapshot, wid
 			fraction: fraction,
 			color:    alignmentColor(theme, s),
 		},
+		alignmentPercentGauge(theme, "Plan", s.PlanPercent),
+		alignmentPercentGauge(theme, "Rhythm", s.RhythmPercent),
 	}
 	if m := snapshot.Metrics; m != nil {
 		gauges = append(

@@ -46,13 +46,13 @@ func evaluateAlignmentDay(date string, t alignmentTotals) sharedtypes.DayAlignme
 	if !t.HasWindow {
 		d.Reasons = append(d.Reasons, sharedtypes.AlignmentMissingBoundaries)
 	}
-	if t.Unlocated > 0 || !t.WorkDataComplete && !t.Overlap {
+	if t.Overlap {
+		d.Reasons = append(d.Reasons, sharedtypes.AlignmentOverlapCountedOnce)
+	}
+	if t.Unlocated > 0 || !t.WorkDataComplete {
 		d.Reasons = append(d.Reasons, sharedtypes.AlignmentUnlocatedWork)
 	}
-	if t.Overlap {
-		d.Reasons = append(d.Reasons, sharedtypes.AlignmentOverlappingWork)
-	}
-	if t.WorkDataComplete && !t.Overlap && t.Worked > 0 {
+	if t.WorkDataComplete && t.Worked > 0 {
 		if t.HasPlan {
 			d.PlanPercent = alignmentPercent(t.Planned, t.Worked)
 		}
@@ -77,7 +77,7 @@ func aggregateAlignmentDays(
 	s := sharedtypes.DayAlignmentSummary{
 		StartDate:        start,
 		EndDate:          end,
-		AlgorithmVersion: "day_alignment_v1",
+		AlgorithmVersion: "day_alignment_v2",
 		Status:           sharedtypes.DayAlignmentNotAssessed,
 		BoundaryBasis:    "current_settings",
 	}

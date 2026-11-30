@@ -7,8 +7,8 @@ import (
 )
 
 type alignmentDayWork struct {
-	Records             []repositories.AlignmentWorkRecord
-	Overlap, Incomplete bool
+	Records    []repositories.AlignmentWorkRecord
+	Incomplete bool
 }
 
 func splitAlignmentWork(
@@ -54,18 +54,81 @@ func splitAlignmentWork(
 			out[i].Records,
 			func(a, b int) bool { return out[i].Records[a].Start.Before(out[i].Records[b].Start) },
 		)
-		var end time.Time
-		for _, r := range out[i].Records {
-			if !r.Located {
-				continue
+	}
+	return out, nil
+}
+
+type alignmentIntervalMeasures struct {
+	Worked, Planned, Inside int
+	Overlap                 bool
+}
+
+// measureAlignmentIntervals unions located work so concurrent recordings never double-count time.
+func measureAlignmentIntervals(
+	records []repositories.AlignmentWorkRecord,
+	plannedIssues map[int64]bool,
+	window alignmentDayWindow,
+) alignmentIntervalMeasures {
+	points := make([]time.Time, 0, len(records)*2+2)
+	for _, r := range records {
+		if r.Located && r.End.After(r.Start) {
+			points = append(points, r.Start, r.End)
+		}
+	}
+	if window.HasWindow {
+		points = append(points, window.WorkStart, window.WorkEnd)
+	}
+	sort.Slice(points, func(i, j int) bool { return points[i].Before(points[j]) })
+	unique := points[:0]
+	for _, point := range points {
+		if len(unique) == 0 || !point.Equal(unique[len(unique)-1]) {
+			unique = append(unique, point)
+		}
+	}
+	var worked, planned, inside time.Duration
+	totalsOverlap := false
+	for i := 0; i+1 < len(unique); i++ {
+		start, end := unique[i], unique[i+1]
+		if !end.After(start) {
+			continue
+		}
+		active, onPlan, overlap := false, false, false
+		for _, r := range records {
+			if r.Located && r.Start.Before(end) && r.End.After(start) {
+				if active {
+					overlap = true
+				}
+				active = true
+				onPlan = onPlan || plannedIssues[r.IssueID]
 			}
-			if r.Start.Before(end) {
-				out[i].Overlap = true
+		}
+		if !active {
+			continue
+		}
+		if overlap {
+			totalsOverlap = true
+		}
+		worked += end.Sub(start)
+		if onPlan {
+			planned += end.Sub(start)
+		}
+		if window.HasWindow {
+			a, b := start, end
+			if a.Before(window.WorkStart) {
+				a = window.WorkStart
 			}
-			if r.End.After(end) {
-				end = r.End
+			if b.After(window.WorkEnd) {
+				b = window.WorkEnd
+			}
+			if b.After(a) {
+				inside += b.Sub(a)
 			}
 		}
 	}
-	return out, nil
+	return alignmentIntervalMeasures{
+		Worked:  int(worked.Seconds()),
+		Planned: int(planned.Seconds()),
+		Inside:  int(inside.Seconds()),
+		Overlap: totalsOverlap,
+	}
 }

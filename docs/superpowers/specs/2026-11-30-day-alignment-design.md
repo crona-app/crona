@@ -59,7 +59,7 @@ Example: 4h recorded, 3h on planned work, all inside boundaries → plan 75, rhy
 - Query ended, non-deleted parent sessions and their ended work segments by interval OVERLAP, across range edges. Break/rest segments are excluded. Split work at reporting and work-window edges. Pauses/gaps earn nothing and incur nothing.
 - Count work segments, never whole-session duration as well. A segmentless legacy/manual session is usable only when its recorded duration matches its start/end span (within one second); do not turn a known break-only session into work.
 - Nonzero elapsed offsets or mismatched legacy durations can establish work quantity but not its position. Preserve known quantity/issue attribution, expose `unlocatedWorkSeconds`, and withhold rhythm/combined for affected days. If all unlocated seconds belong to one confidently identified logical day, they count in that day’s W and (when attributable) P, leaving plan alignment valid but rhythm unavailable. If the parent record spans multiple candidate logical days, do not distribute its unknown seconds or repeat them in multiple daily totals: mark every intersected candidate day `workDataComplete: false`, withhold BOTH components and combined, and include `unlocated_work`. Daily seconds then describe known attributable work only, not a complete total. Candidate days come from reliable recorded parent bounds; without reliable bounds, conservatively mark all requested candidate days incomplete. The UI must not present incomplete quantities as complete day totals.
-- Overlapping work recordings from distinct sources are ambiguous; expose `overlapping_work`, mark `workDataComplete: false`, and withhold BOTH components and combined for affected days rather than inventing attribution. Do not publish a plan percentage derived from double-counted overlapping time. Deleted records are excluded; malformed timestamps fail with an actionable error, not a good score.
+- Located overlapping work recordings are unioned by wall-clock interval and count once in total work and rhythm. An interval counts as planned if any active overlapping record is linked to an issue on that day's retained plan. Expose `overlap_counted_once` as an informational reason; overlap alone does not make a day incomplete. Unlocated work retains its existing availability rules. Deleted records are excluded; malformed timestamps fail with an actionable error, not a good score.
 - V1 uses ended work only, matching the existing score's lifecycle. Current-day results are labeled provisional and refresh when sessions end or are amended/deleted. Active timer duration is not silently mixed with persisted work.
 
 ## Meaning of the existing plan
@@ -73,7 +73,7 @@ Example: 4h recorded, 3h on planned work, all inside boundaries → plan 75, rhy
 ## Away, unknown data, and historical interpretation
 
 - Reuse existing historical AwayDates and live Away behavior. Apply away status before scoring; show `Away`, retain raw work for inspection, omit components/combined from aggregates. Do not equate every rest-protection weekday with Away without the existing away rules saying so.
-- Result status is `assessed`, `partial`, `not_assessed`, `away`, or `future`. Ordered reason codes are `away`, `future`, `no_work`, `no_plan`, `missing_boundaries`, `unlocated_work`, `overlapping_work`; multiple missing reasons can coexist.
+- Result status is `assessed`, `partial`, `not_assessed`, `away`, or `future`. Reason codes are `away`, `future`, `no_work`, `no_plan`, `missing_boundaries`, `unlocated_work`, and informational `overlap_counted_once`; multiple reasons can coexist.
 - Approved v1 history policy: resolve ALL dates using current start/end settings and the current daemon timezone, returning `boundaryBasis: current_settings`, the timezone, and resolved daily UTC bounds. Explain in the UI/docs that historical alignment can change when settings change. Do not claim a historical snapshot that does not exist.
 - Immutable historical schedules would need a separate settings-history feature. It is outside this plan; the user approved this current-settings policy.
 - `no_work` is valid only when work data is complete and W is zero. Incomplete attribution must not masquerade as an empty day. Unknown requested dates are returned as explicit rows, not omitted from the range.
@@ -84,7 +84,7 @@ Example: 4h recorded, 3h on planned work, all inside boundaries → plan 75, rhy
 - Add `dashboard.day_alignment` using existing `dto.DashboardSummaryQuery` (date range only; reject nonnil repo/stream/issue filters) and `dashboard.day_alignment_range` using `dto.DateRangeQuery`.
 - New shared file `shared/types/day_alignment.go`: `DayAlignmentStatus`, `DayAlignmentReason`, `DayAlignmentDay`, `DayAlignmentSummary`. No issue/plan schema changes.
 - Day DTO: date, nullable score/planPercent/rhythmPercent, status, reasons, workedSeconds/plannedWorkedSeconds/insideWindowSeconds/unlocatedWorkSeconds, provisional, workDataComplete, boundaryBasis, timezone, reportStart/reportEnd/windowStart/windowEnd.
-- Summary DTO: start/end, nullable score/planPercent/rhythmPercent, assessedDays/planAssessedDays/rhythmAssessedDays/awayDays/unassessedDays/futureDays, status, algorithmVersion (`day_alignment_v1`). No misleading legacy `targetWorkedSeconds`.
+- Summary DTO: start/end, nullable score/planPercent/rhythmPercent, assessedDays/planAssessedDays/rhythmAssessedDays/awayDays/unassessedDays/futureDays, status, algorithmVersion (`day_alignment_v2`). No misleading legacy `targetWorkedSeconds`.
 - Add protocol method constants; bump protocol from 1.8 to 2.0 when implementing. Keep beta release version unchanged until a separate release request. Update metadata checks and unreleased docs.
 - Preserve `dashboard.focus_score`, `dashboard.focus_score_range`, their types and algorithm for older clients in this phase. Document them as legacy and do not relabel their responses as Day Alignment.
 - Keep stored `calendarMetric=focus_score` as a legacy storage key for the TUI's score choice; display it as `Day Alignment` and fetch the new endpoint. `working_time` remains unchanged. Avoid an unrelated settings migration.
@@ -116,7 +116,11 @@ Test formulas and missing-vs-zero states; break-log invariance; same work split 
 
 ## Builder review
 
-A fresh reviewer checked the design against the code. Two gaps were resolved as builder decisions: ambiguous cross-day unlocated work and overlapping recordings invalidate both percentages, not just rhythm, on affected days. No arbitrary time allocation or double-counted plan percentage is permitted. These cases have explicit tests in the plan.
+A fresh reviewer checked the original design against the code. Ambiguous cross-day unlocated work invalidates both percentages on affected days. The original overlap policy was superseded by the user's clarification below.
+
+## User clarification: located overlap is counted once
+
+The user clarified that overlapping work recordings should count once. Located intervals are unioned; overlapping seconds count toward Plan when any active issue is present on the day's plan. Overlap is informational and no longer invalidates the day. The algorithm identifier is `day_alignment_v2`.
 
 ## Execution amendment: protocol 2.0 only
 

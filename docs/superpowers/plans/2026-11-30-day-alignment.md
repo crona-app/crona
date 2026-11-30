@@ -54,7 +54,7 @@
 **Interfaces:**
 - Public `DayAlignmentDay` fields: `Date string`, `Score *int`, `PlanPercent *float64`, `RhythmPercent *float64`, `Status DayAlignmentStatus`, `Reasons []DayAlignmentReason`, `WorkedSeconds`, `PlannedWorkedSeconds`, `InsideWindowSeconds`, `UnlocatedWorkSeconds int`, `Provisional`, `WorkDataComplete bool`, `BoundaryBasis`, `Timezone`, `ReportStart`, `ReportEnd`, `WindowStart`, `WindowEnd string`; lower-camel JSON names, nullable values encoded explicitly as null.
 - `DayAlignmentSummary`: `StartDate`, `EndDate`, `AlgorithmVersion string`; nullable score/components; integer assessed/plan-assessed/rhythm-assessed/away/unassessed/future counts and status. Summary `partial` means component data exists but no combined-assessed days; `away` means every nonfuture requested day is away; otherwise use assessed/not_assessed/future consistently.
-- Internal `alignmentTotals`: integer total/planned/inside/unlocated seconds, `HasPlan`, `HasWindow`, `Away`, `Future`, `Provisional`, `Overlap`, `WorkDataComplete bool`.
+- Internal `alignmentTotals`: integer total/planned/inside/unlocated seconds, `HasPlan`, `HasWindow`, `Away`, `Future`, `Provisional`, informational `Overlap`, `WorkDataComplete bool`.
 - `evaluateAlignmentDay(date string, totals alignmentTotals) sharedtypes.DayAlignmentDay`.
 - `aggregateAlignmentDays(start, end string, days []sharedtypes.DayAlignmentDay) sharedtypes.DayAlignmentSummary`.
 - `alignmentWindows(date string, settings *sharedtypes.CoreSettings, location *time.Location) (alignmentDayWindow, error)`; window holds report/work start and end instants, timezone, and `HasWindow bool`.
@@ -76,11 +76,11 @@
 - `AlignmentWorkRecord` (repository-local exported type): `SessionID string`, `IssueID int64`, `Start, End time.Time`, `WorkSeconds int`, `Located bool`.
 - `(*SessionRepository).ListAlignmentWork(ctx context.Context, userID string, since, until time.Time) ([]AlignmentWorkRecord, error)`; half-open overlap predicate `start < until && end > since`, actual parsed instants, deterministic order.
 - Work-only segments joined to ended, non-deleted parent sessions. Legacy session fallback applies ONLY when the parent has no segments; break-only parents never qualify. Offset/mismatched-duration quantity is retained but unlocated as specified.
-- `splitAlignmentWork(records []repositories.AlignmentWorkRecord, windows []alignmentDayWindow) ([]alignmentDayWork, error)`; `alignmentDayWork` carries per-issue seconds, located spans, unknown placement and overlap flags for Task 3.
+- `splitAlignmentWork(records []repositories.AlignmentWorkRecord, windows []alignmentDayWindow) ([]alignmentDayWork, error)`; `alignmentDayWork` carries clipped records and unknown cross-day placement for Task 3. `measureAlignmentIntervals` unions located spans and marks informational overlap.
 
 - [ ] Write database tests where a session starts before `since`, ends inside; starts inside, ends after `until`; fully spans the query; touches but does not cross a boundary; is deleted; belongs to another user. Only genuine overlapping, owned, ended work must return.
 - [ ] Write tests for two work segments separated by a break; zero work plus only break segments; segmentless duration-matching manual record; duration mismatch; nonzero elapsed offset; active session; malformed timestamps. Assert no segment/session double count, no fallback from rest-only to work, exact unlocated quantity, actionable errors.
-- [ ] Write split tests for 08:00–10:00 against a 09:00 logical start (one hour previous day, one today), 16:00–20:00 against end 18:00 (half inside), adjacent windows, and cross-DST intervals. Distinct overlapping recordings mark affected days incomplete and invalidate BOTH plan/rhythm percentages. Unlocated work confined to a known logical day preserves plan quantity; work spanning two candidate days invalidates both components on both days without assigning the unknown quantity twice. Without reliable bounds, requested candidate days are conservatively incomplete. Pin `workDataComplete=false` and known-only quantities for these cases.
+- [ ] Write split tests for 08:00–10:00 against a 09:00 logical start (one hour previous day, one today), 16:00–20:00 against end 18:00 (half inside), adjacent windows, and cross-DST intervals. Located overlapping recordings are unioned and count once; overlapping seconds count as planned if any active record is on that day's plan. Unlocated work confined to a known logical day preserves plan quantity; work spanning two candidate days invalidates both components on both days without assigning the unknown quantity twice. Without reliable bounds, requested candidate days are conservatively incomplete. Pin `workDataComplete=false` and known-only quantities for these cases.
 - [ ] Run `GOCACHE=/tmp/crona-go-cache go test ./kernel/internal/store/repositories ./kernel/internal/core/commands -run 'TestAlignmentWork|TestSplitAlignment'`; watch the missing-feature failure, implement, and re-run to PASS.
 - [ ] Add a work/break/work fixture with identical work spans but no explicit break row: scoring inputs must be identical. Splitting a work span into adjacent sessions must preserve seconds and planned/rhythm inputs.
 - [ ] Commit only Task 2 files: `feat: load interval-based work for alignment`.
@@ -97,11 +97,11 @@
 - One settings read and one batch plan/range-work load per range; use existing `DailyPlans.ListByDateRange` and direct read-only ledger, not `GetDailyPlan` (which can finalize failures). Resolve live Away via existing helper plus stored historical dates.
 - Current timezone and settings basis explicitly returned; no new storage fields or snapshots. Plan ID membership is day-level retained ledger as specified, deduplicated; unknown/unplanned issue work remains in denominator.
 
-- [ ] Use `newTimerTestContext` and real repositories to create 4h recorded work, 3h on retained planned IDs, window covering all work. Assert daily 75/100/88, summary consistency and algorithmVersion `day_alignment_v1`.
+- [ ] Use `newTimerTestContext` and real repositories to create 4h recorded work, 3h on retained planned IDs, window covering all work. Assert daily 75/100/88, summary consistency and algorithmVersion `day_alignment_v2`.
 - [ ] Add tests: estimates/completion/failure states/session count changes do not create bonus points; inserting/removing explicit break segments between identical work spans does not change alignment; a tiny completed session counts only its duration.
 - [ ] Test no plan vs plan with zero matching work; retained carried/canceled/cleared/completed ledger entries; later same-day commitment reclassifies earlier work; changing current `TodoForDate` alone never rewrites retained historical intention. No mutating commands or DB writes occur during a scoring read.
 - [ ] Test historical Away and live Away, away with recorded work, all-away range, future dates, current-day provisional flag and ended-only work. Changing boundary settings/timezone intentionally recomputes history and changes explicit basis/window metadata; amendments/deletes recompute totals.
-- [ ] Test unlocated single-day work yields partial/no combined with valid plan only. Cross-day unlocated work and overlapping records invalidate BOTH components on every affected day and expose incomplete known-only quantities. Cross-check that unknown quantity is not counted in multiple days. Do not propagate a partial failure as an assessed zero.
+- [ ] Test unlocated single-day work yields partial/no combined with valid plan only. Cross-day unlocated work invalidates both components on every affected day and exposes incomplete known-only quantities. Cross-check that unknown quantity is not counted in multiple days. Do not propagate a partial failure as an assessed zero.
 - [ ] Run `GOCACHE=/tmp/crona-go-cache go test ./kernel/internal/core/commands -run 'TestDayAlignment|TestAlignment'`; verify RED, implement the interfaces, re-run to PASS.
 - [ ] Commit only Task 3 files: `feat: compute plan and rhythm day alignment`.
 
@@ -190,7 +190,7 @@ The user approved equal weighting and current-settings history, and selected pro
 
 ## Builder-check outcome
 
-The independent design reviewer identified ambiguous cross-day time attribution and overlap-weighted plan ratios. The spec and Tasks 2–3 now explicitly withhold both components where attribution is ambiguous, expose incomplete work data, and prohibit allocating or double-counting unknown seconds. No further user requirement was inferred from those technical fixes.
+The independent design reviewer identified ambiguous cross-day time attribution and overlap-weighted plan ratios. Cross-day unlocated work remains incomplete. The user's follow-up clarification supersedes the original overlap rule: located overlaps are unioned and count once, with an explanatory reason.
 
 ## Execution amendment: protocol 2.0 only
 

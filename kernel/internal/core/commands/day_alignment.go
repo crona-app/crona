@@ -81,28 +81,20 @@ func ComputeDayAlignmentRange(
 			Away:             settings.IsAwayDate(w.Date),
 			Future:           w.Date > today,
 			Provisional:      w.Date == today,
-			Overlap:          work[i].Overlap,
-			WorkDataComplete: !work[i].Incomplete && !work[i].Overlap,
+			WorkDataComplete: !work[i].Incomplete,
 		}
+		intervals := measureAlignmentIntervals(work[i].Records, membership[w.Date], w)
+		t.Worked, t.Planned, t.Inside = intervals.Worked, intervals.Planned, intervals.Inside
+		t.Overlap = intervals.Overlap
 		for _, r := range work[i].Records {
+			if r.Located {
+				continue
+			}
 			t.Worked += r.WorkSeconds
 			if membership[w.Date][r.IssueID] {
 				t.Planned += r.WorkSeconds
 			}
-			if !r.Located {
-				t.Unlocated += r.WorkSeconds
-				continue
-			}
-			a, b := r.Start, r.End
-			if a.Before(w.WorkStart) {
-				a = w.WorkStart
-			}
-			if b.After(w.WorkEnd) {
-				b = w.WorkEnd
-			}
-			if w.HasWindow && b.After(a) {
-				t.Inside += int(b.Sub(a).Seconds())
-			}
+			t.Unlocated += r.WorkSeconds
 		}
 		d := evaluateAlignmentDay(w.Date, t)
 		d.Timezone = loc.String()

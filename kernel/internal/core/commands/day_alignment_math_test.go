@@ -38,7 +38,6 @@ func TestDayAlignmentAvailability(t *testing.T) {
 		{"away", alignmentTotals{Worked: 100, Away: true}, sharedtypes.DayAlignmentAway, false, false},
 		{"future", alignmentTotals{Future: true}, sharedtypes.DayAlignmentFuture, false, false},
 		{"unlocated", alignmentTotals{Worked: 100, Unlocated: 10, HasPlan: true, HasWindow: true, WorkDataComplete: true}, sharedtypes.DayAlignmentPartial, true, false},
-		{"overlap", alignmentTotals{Worked: 100, HasPlan: true, HasWindow: true, Overlap: true}, sharedtypes.DayAlignmentNotAssessed, false, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			d := evaluateAlignmentDay("2026-11-30", tc.t)
@@ -75,6 +74,9 @@ func TestDayAlignmentMean(t *testing.T) {
 			alignmentTotals{Away: true},
 		), evaluateAlignmentDay("d", alignmentTotals{WorkDataComplete: true})}
 	s := aggregateAlignmentDays("a", "d", days)
+	if s.AlgorithmVersion != "day_alignment_v2" {
+		t.Fatalf("unexpected algorithm version: %s", s.AlgorithmVersion)
+	}
 	if s.Score == nil || *s.Score != 50 || s.AssessedDays != 2 || s.AwayDays != 1 {
 		t.Fatalf("%+v", s)
 	}
