@@ -7,7 +7,7 @@ import (
 	sharedtypes "crona.work/shared/types"
 )
 
-var Version = "1.10.0-beta.11"
+var Version = "1.10.0-beta.12"
 
 var InstallSource = ""
 

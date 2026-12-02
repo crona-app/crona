@@ -60,4 +60,6 @@ Logical dates run from the configured start boundary to the next day's start, or
 
 Results explicitly use `boundaryBasis: current_settings` and `algorithmVersion: day_alignment_v2`. Day rows expose timezone and resolved reporting/work-window timestamps. Historical scores can change when current boundaries, timezone, work records or retained plans change; no historical schedule snapshot is implied.
 
+For the full field-by-field input list, formulas, interval rules, and examples, see the [Day Alignment calculation guide](day-alignment-calculation.md).
+
 Legacy `dashboard.focus_score` and `dashboard.focus_score_range` remain separate APIs with their original calculation. The protocol 2.0 TUI uses Day Alignment instead.

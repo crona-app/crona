@@ -9,11 +9,23 @@ All notable changes to **Crona** are documented here.
 
 ## [Unreleased]
 
-- Add Day Alignment to the TUI: equal-weight plan-attention and work-window alignment, with a visible breakdown and no dependency on recorded breaks.
-- Reuse existing daily commitments, day boundaries and Away dates. Missing components remain unassessed, distinct from measured zero; Review charts leave gaps.
-- Add nullable alignment RPCs in protocol `2.0`. The TUI requires this protocol and calls the new methods directly. Legacy Focus Score endpoints remain separate.
-- Explain provisional ended-work data and historical results computed with current boundary settings and timezone.
-- Count overlapping located work intervals once in Day Alignment, and explain this in the summary details.
+## [1.10.0-beta.12] - 2026-12-02
+
+Crona v1.10.0-beta.12 introduces Day Alignment across the TUI's Summary, Calendar, and Review views. The local IPC protocol moves to `2.0`.
+
+### Day Alignment
+
+- Alignment combines plan alignment and work-window rhythm with equal weighting. Plan compares recorded work with the day's retained commitments; Rhythm compares it with the configured Start of Day and End of Day window.
+- Break recording is not required or inferred. Only ended work sessions count, and the current day is marked as in progress.
+- Overlapping, located work intervals count once. The summary shows separate Alignment, Plan, and Rhythm gauges and explains when overlap was deduplicated.
+- Calendar Metric now offers **Day Alignment** or **Working Time**; the independent Calendar Heatmap setting remains available.
+- Missing data remains distinct from a measured zero. Away and future dates are excluded from averages, and Review charts leave gaps where a score is unavailable.
+- Historical results use current boundary settings and timezone. A detailed calculation guide documents source fields, formulas, interval handling, and aggregation.
+
+### Protocol compatibility
+
+- Protocol `2.0` adds nullable `dashboard.day_alignment` and `dashboard.day_alignment_range` results, including explicit availability and component metrics.
+- The TUI calls the protocol 2.0 methods directly. Legacy Focus Score endpoints remain separate and are not used as a fallback.
 
 ## [1.10.0-beta.11] - 2026-11-30
 
