@@ -8,9 +8,9 @@
     }
   },
   "crona-beta": {
-    "version": "1.10.0-beta.10",
-    "rev": "v1.10.0-beta.10",
-    "hash": "sha256-Jlh7FuB/00bQg6ZkVyo7M1gswUQOyh10gPJ4reBB23c=",
+    "version": "1.10.0-beta.11",
+    "rev": "v1.10.0-beta.11",
+    "hash": "sha256-t0TdaYNCN0oNmMFiOR0IR6q2keSMwviy2tRm7ag8uEA=",
     "vendorHash": "sha256-+9eLhxD/zEMRIz/zsWodyv+wqsYlyIkPDCy2rY5xffY="
   }
 }
