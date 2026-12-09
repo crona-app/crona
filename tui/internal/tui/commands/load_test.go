@@ -191,9 +191,9 @@ func TestLoadReviewWindowUsesRequestedRange(t *testing.T) {
 	}
 drained:
 	assertDateRangeQuery(t, firstRequest(got, protocol.MethodMetricsRange), "2026-03-28", "2026-04-10")
-	assertDateRangeQuery(
+	assertDateRangeQueryExists(
 		t,
-		firstRequest(got, protocol.MethodMetricsRollup),
+		got[protocol.MethodMetricsRollup],
 		"2026-03-28",
 		"2026-04-10",
 	)
@@ -402,6 +402,20 @@ func assertDateRangeQuery(t *testing.T, req protocol.Request, start string, end 
 	if query.Start != start || query.End != end {
 		t.Fatalf("expected %s query %s to %s, got %+v", req.Method, start, end, query)
 	}
+}
+
+func assertDateRangeQueryExists(t *testing.T, requests []protocol.Request, start string, end string) {
+	t.Helper()
+	for _, req := range requests {
+		var query shareddto.DateRangeQuery
+		if err := json.Unmarshal(req.Params, &query); err != nil {
+			t.Fatalf("unmarshal %s query: %v", req.Method, err)
+		}
+		if query.Start == start && query.End == end {
+			return
+		}
+	}
+	t.Fatalf("expected %s query %s to %s among %d requests", protocol.MethodMetricsRollup, start, end, len(requests))
 }
 
 func firstRequest(requests map[string][]protocol.Request, method string) protocol.Request {

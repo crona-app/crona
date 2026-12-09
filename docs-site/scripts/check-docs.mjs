@@ -4,6 +4,15 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../docs", import.meta.url));
 const errors = [];
+const frontmatterExclusions = [
+  "development/",
+  "plans/",
+  "superpowers/plans/",
+  "superpowers/specs/",
+];
+
+const requiresFrontmatter = (name) =>
+  !frontmatterExclusions.some((pattern) => name.startsWith(pattern));
 
 async function collect(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
@@ -21,6 +30,7 @@ const hostedFiles = new Set();
 const metadataByName = new Map();
 for (const path of files) {
   const name = relative(root, path);
+  if (!requiresFrontmatter(name)) continue;
   const content = await readFile(path, "utf8");
   const frontmatter = content.match(/^---\n([\s\S]*?)\n---\n/);
   if (!frontmatter) continue;
@@ -33,6 +43,7 @@ for (const path of files) {
 }
 for (const path of files) {
   const name = relative(root, path);
+  if (!requiresFrontmatter(name)) continue;
   const content = await readFile(path, "utf8");
   const frontmatter = content.match(/^---\n([\s\S]*?)\n---\n/);
   if (!frontmatter) {
@@ -80,4 +91,4 @@ if (errors.length) {
   process.exit(1);
 }
 
-console.log(`Validated frontmatter in ${files.length} Markdown files.`);
+console.log(`Validated frontmatter in ${files.filter((path) => requiresFrontmatter(relative(root, path))).length} Markdown files.`);

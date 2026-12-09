@@ -9,27 +9,9 @@ All notable changes to **Crona** are documented here.
 
 ## [Unreleased]
 
-## [1.10.0-beta.12] - 2026-12-02
+## [1.10.0-beta.11] - 2026-12-09
 
-Crona v1.10.0-beta.12 introduces Day Alignment across the TUI's Summary, Calendar, and Review views. The local IPC protocol moves to `2.0`.
-
-### Day Alignment
-
-- Alignment combines plan alignment and work-window rhythm with equal weighting. Plan compares recorded work with the day's retained commitments; Rhythm compares it with the configured Start of Day and End of Day window.
-- Break recording is not required or inferred. Only ended work sessions count, and the current day is marked as in progress.
-- Overlapping, located work intervals count once. The summary shows separate Alignment, Plan, and Rhythm gauges and explains when overlap was deduplicated.
-- Calendar Metric now offers **Day Alignment** or **Working Time**; the independent Calendar Heatmap setting remains available.
-- Missing data remains distinct from a measured zero. Away and future dates are excluded from averages, and Review charts leave gaps where a score is unavailable.
-- Historical results use current boundary settings and timezone. A detailed calculation guide documents source fields, formulas, interval handling, and aggregation.
-
-### Protocol compatibility
-
-- Protocol `2.0` adds nullable `dashboard.day_alignment` and `dashboard.day_alignment_range` results, including explicit availability and component metrics.
-- The TUI calls the protocol 2.0 methods directly. Legacy Focus Score endpoints remain separate and are not used as a fallback.
-
-## [1.10.0-beta.11] - 2026-11-30
-
-Crona v1.10.0-beta.11 makes TUI calendars configurable, with a choice of Focus Score or Working Time and optional heatmap shading. The local IPC protocol moves to `1.8` for the new settings.
+Crona v1.10.0-beta.11 adds configurable TUI calendars and Day Alignment across Summary, Calendar, and Review. The local IPC protocol moves to `2.0`.
 
 ### Calendar preferences
 
@@ -44,10 +26,19 @@ Crona v1.10.0-beta.11 makes TUI calendars configurable, with a choice of Focus S
 - Focus Score shading uses the daily 0–100 score, from red through yellow to green.
 - Away markers and selected/today borders remain visible. Future days and days without loaded metric data are not heat-shaded.
 
+### Day Alignment
+
+- Alignment combines plan alignment and work-window rhythm with equal weighting. Plan compares recorded work with the day's retained commitments; Rhythm compares it with the configured Start of Day and End of Day window.
+- Break recording is not required or inferred. Only ended work sessions count, and the current day is marked as in progress.
+- Overlapping, located work intervals count once. The summary shows separate Alignment, Plan, and Rhythm gauges and explains when overlap was deduplicated.
+- Calendar Metric now offers **Day Alignment** or **Working Time**; the independent Calendar Heatmap setting remains available.
+- Missing components remain distinct from measured zero. Away and future dates are excluded from averages, and Review charts leave gaps when scores are unavailable.
+- Historical results use current boundary settings and timezone. See the [Day Alignment calculation guide](api/day-alignment-calculation.md) for exact inputs, formulas, and aggregation rules.
+
 ### Protocol compatibility
 
-- Protocol `1.8` adds `calendarHeatmap` (boolean, default `false`) and `calendarMetric` (`focus_score` or `working_time`, default `focus_score`) to settings snapshots and mutation methods.
-- Clients exposing these settings should check `protocolVersion` from `kernel.info.get` and use a daemon supporting protocol `1.8`.
+- Protocol `2.0` adds `calendarHeatmap` and `calendarMetric` settings, plus nullable `dashboard.day_alignment` and `dashboard.day_alignment_range` results with explicit availability and component metrics.
+- The TUI calls the protocol 2.0 methods directly. Legacy Focus Score endpoints remain separate and are not used as a fallback.
 
 ## [1.10.0-beta.10] - 2026-11-26
 
