@@ -27,41 +27,19 @@ The repository is a Go monorepo with four main modules:
 
 ## Screenshots
 
-### Beta UI preview
+These captures show the Crona 1.10.0 interface.
 
-These captures show the v1.10.0-beta.9 interface.
+![Today view with the task list, habits due, calendar, and day summary](docs/screenshots/v1.10.0/today-dashboard.png)
 
-![Beta Today dashboard showing the task and habit panes with task details](docs/screenshots/beta/beta-today-dashboard.png)
+![Work view with the scope tree, issue list, and selected issue details](docs/screenshots/v1.10.0/work-issues.png)
 
-![Beta Issues view showing the scope tree, issue list, and selected issue details](docs/screenshots/beta/beta-issues-dashboard.png)
+![Active Pomodoro focus session showing the countdown, phase bar, cycle dots, and issue details](docs/screenshots/v1.10.0/focus-pomodoro.png)
 
-![Beta Review view showing the day list, focus and wellbeing trends, and selected day details](docs/screenshots/beta/beta-review-dashboard.png)
+![Insights Review view with the day list, focus and wellbeing trends, and selected day details](docs/screenshots/v1.10.0/insights-review.png)
 
-![Beta Momentum view showing the momentum list, history chart, and bucket table](docs/screenshots/beta/beta-momentum-dashboard.png)
+![Insights Momentum view with the goal list, daily context chart, and selected period details](docs/screenshots/v1.10.0/insights-momentum.png)
 
-![Beta Habits view showing the habit list and selected habit details](docs/screenshots/beta/beta-habits-dashboard.png)
-
-![Beta active Pomodoro focus session showing the countdown, phase bar, cycle dots, and issue details](docs/screenshots/beta/beta-active-session-focus.png)
-
-![Beta Pomodoro short break showing the countdown, phase bar, cycle dots, and issue details](docs/screenshots/beta/beta-active-session-break.png)
-
-![Beta Log Check-ins tab listing wellbeing check-ins by date with a detail pane](docs/screenshots/beta/beta-checkins-history.png)
-
-![Beta New Issue dialog with a searchable repo list and an explicit Create row](docs/screenshots/beta/beta-searchable-picker.png)
-
-![Beta Checkout Context dialog listing streams with All streams and a Set context action](docs/screenshots/beta/beta-checkout-context.png)
-
-![Beta Edit Check-In dialog showing the interpreted sleep value for a bare number](docs/screenshots/beta/beta-duration-interpreted.png)
-
-![Beta Edit Check-In dialog rejecting a sleep value above 24 hours](docs/screenshots/beta/beta-duration-guardrail.png)
-
-### Existing screenshots
-
-![Daily dashboard showing planned issues, habits, and focus summary](docs/screenshots/daily-dashboard.png)
-
-![Issues view showing scoped work and lifecycle status](docs/screenshots/issues.png)
-
-![Wellbeing dashboard showing accountability, check-in trends, and activity heatmap](docs/screenshots/wellbeing-dashboard.png)
+![Log Check-ins view listing wellbeing check-ins by date with a detail pane](docs/screenshots/v1.10.0/log-checkins.png)
 
 ## Quick Start
 

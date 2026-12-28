@@ -5,91 +5,60 @@ description: A visual guide to Crona's terminal dashboards and workflows.
 order: 6.5
 ---
 
-Here is what a normal workday looks like in Crona: see the day, choose the next issue, focus, then look back at what happened.
+Here is what a normal workday looks like in Crona: plan the day on Today, choose the next issue, run a focus session, then look back in Insights and Log.
 
-## Beta interface preview
+These screenshots show the Crona 1.10.0 interface. They were captured with sample data.
 
-These screenshots show the tabbed interface in v1.10.0-beta.9. The existing screenshots below document the earlier interface.
+## 1. Today: see the day
 
-### Today
+![Today view with the task list, habits due, calendar, and day summary](/screenshots/v1.10.0/today-dashboard.png)
 
-![Beta Today dashboard showing the Tasks and Habits panes and selected task details](/screenshots/beta/beta-today-dashboard.png)
+Today brings the day's work together:
+- **Tasks**: Issues planned, overdue, and upcoming for the selected date. Add an issue with `a`, start a quick timer with `A`, or bulk-add issues with `I`.
+- **Habits**: Habits due on the selected date, with progress for each one.
+- **Calendar**: The week or month around the selected date. Use `C` to switch between them.
+- **Day summary**: Alignment, plan status, worked time, habit progress, and recent updates.
+- **Navigation**: Use `,` and `.` to move between dates, and `g` to return to today.
 
-### Issues
+## 2. Work: choose what to do next
 
-![Beta Issues view showing the scope tree, issue list, and selected issue details](/screenshots/beta/beta-issues-dashboard.png)
+![Work view with the scope tree, issue list, and selected issue details](/screenshots/v1.10.0/work-issues.png)
 
-### Review
+The Work tab has Issues, Habits, and Tags views, switched with `[` and `]`.
 
-![Beta Review view showing the day list, focus and wellbeing trends, and selected day details](/screenshots/beta/beta-review-dashboard.png)
+In Issues:
+- **Scope tree**: Filter by stream, repository, or context, such as `Work > app`.
+- **Issue list**: Open and done issues, with estimated and tracked time for each one.
+- **Details**: Notes, sessions, status history, and tags for the selected issue.
+- **Actions**: Press `f` to start a focus session on the selected issue, `s` to change its status, `d` to set a due date, and `m` to log work.
 
-### Momentum
+## 3. Focus: work in a timed session
 
-![Beta Momentum view showing the momentum list, history chart, and bucket table](/screenshots/beta/beta-momentum-dashboard.png)
+![Active Pomodoro focus session showing the countdown, phase bar, cycle dots, and issue details](/screenshots/v1.10.0/focus-pomodoro.png)
 
-### Habits
+Press `f` on an issue to open the session dialog, then choose a session type:
+- **Stopwatch** runs open-ended.
+- **Pomodoro** alternates focus and break phases. The countdown, phase bar, and cycle dots show where the timer stands.
+- **Timer** counts down to a set duration.
 
-![Beta Habits view showing the habit list and selected habit details](/screenshots/beta/beta-habits-dashboard.png)
+Quick timers (`A` on Today or Work) start a session without choosing an issue first. When a session ends, attach the time to an existing issue, create a new one, or keep it as unplanned work.
 
-### Focus session
+## 4. Insights: look back without reconstructing the day
 
-![Beta active Pomodoro focus session showing the countdown, phase bar, cycle dots, and issue details](/screenshots/beta/beta-active-session-focus.png)
+![Insights Review view with the day list, focus and wellbeing trends, and selected day details](/screenshots/v1.10.0/insights-review.png)
 
-![Beta Pomodoro short break showing the countdown, phase bar, cycle dots, and issue details](/screenshots/beta/beta-active-session-break.png)
+The Review view shows a range of days:
+- **Trends**: Worked time, alignment, plan outcomes, and wellbeing in one place.
+- **Day list**: Move through the range with `←` and `→`, and open a day in Today with `enter`.
+- **Window**: Change the range with `+`, `-`, and `0`.
+- **Work breakdown**: Group time by repository, stream, issue, tag, or segment.
 
-### Check-ins history
+![Insights Momentum view with the goal list, daily context chart, and selected period details](/screenshots/v1.10.0/insights-momentum.png)
 
-![Beta Log Check-ins tab listing wellbeing check-ins by date with a detail pane](/screenshots/beta/beta-checkins-history.png)
+The Momentum view tracks your goals. The goal list shows each goal's recent progress and whether it was met. The chart and details pane show progress for the selected goal, and `a`, `e`, and `x` create, edit, or disable a goal.
 
-### Searchable pickers and context
+## 5. Log: review sessions, habits, and check-ins
 
-![Beta New Issue dialog with a searchable repo list and an explicit Create row](/screenshots/beta/beta-searchable-picker.png)
+![Log Check-ins view listing wellbeing check-ins by date with a detail pane](/screenshots/v1.10.0/log-checkins.png)
 
-![Beta Checkout Context dialog listing streams with All streams and a Set context action](/screenshots/beta/beta-checkout-context.png)
-
-### Duration guardrails
-
-![Beta Edit Check-In dialog showing the interpreted sleep value for a bare number](/screenshots/beta/beta-duration-interpreted.png)
-
-![Beta Edit Check-In dialog rejecting a sleep value above 24 hours](/screenshots/beta/beta-duration-guardrail.png)
-
-## 1. Summary: get your bearings
-
-The Summary view is the quick read-only entry point for a selected day. It combines focus time, issue and habit progress, daily-plan signals, check-in information, and Momentum without opening editing controls. Use `,` and `.` to move between dates, or `g` to return to today.
-
-## 2. Daily: choose the work
-
-![Daily dashboard showing planned issues, habits, compact Momentum signals, and focus summary](/screenshots/daily-dashboard.png)
-
-The Daily dashboard displays active contexts and tasks scheduled for the selected day:
-- **Navigation**: Move back and forth across calendar dates.
-- **Sectioning**: Segregates planned issues, pinned issues, overdue issues, and due habits.
-- **Summary Header**: Visual progress indicators displaying active context, total daily focus time, completed issue ratios, and current Momentum signals.
-
-## 3. Issues: keep the backlog usable
-
-![Issues view showing scoped work and lifecycle status](/screenshots/issues.png)
-
-The Issues workspace manages the task list:
-- **Tabs**: Quick toggle between Active (`1`) and Completed (`2`) tasks.
-- **Table Data**: Visualizes issue state, estimated vs. actual worked time, planning dates, and context path.
-- **Control**: Allows changing state, editing task notes, editing estimates, checking out issues, or triggering issue-aware focus sessions directly.
-
-## 4. Rollup: look back without reconstructing the day
-
-![Rollup dashboard showing the focus graph beside the calendar and the Breakdown pane](/screenshots/rollup-dashboard.png)
-
-The Rollup dashboard acts as a visual timeline:
-- **Focus Chart**: A character-based graph representing focus session intervals.
-- **Breakdown**: Scrollable lists detailing exact session boundaries, metadata, and task-specific durations.
-- **Ratios**: Compares estimates with recorded focus time to help you plan the next round more honestly.
-
-## 5. Wellbeing and Momentum: add context
-
-![Wellbeing dashboard showing the configurable Metrics Window, details pane, and custom Momentum](/screenshots/wellbeing-dashboard.png)
-
-The Wellbeing panel handles human metrics:
-- **Check-ins**: Displays daily mood, energy, sleep hours, sleep scores, and screen time metrics.
-- **Metrics Grid**: Visualizes a 7-day rolling window of activity.
-- **Momentum Ladders**: Displays milestone blocks for active daily, weekly, or monthly Momentum along with protected-day and adjusted-target context.
-- **Signals**: Local trends bring rest, focus, habits, and check-ins into the same view so you can notice when the week is becoming unsustainable.
+The Log tab has Sessions, Habits, and Check-ins views. The Check-ins view lists your daily mood, energy, sleep, and notes by date. Select an entry to see its details, edit it, or delete it after confirmation. Press `w` to record a new check-in.
