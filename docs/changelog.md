@@ -9,36 +9,43 @@ All notable changes to **Crona** are documented here.
 
 ## [Unreleased]
 
-## [1.10.0-beta.11] - 2026-12-09
+## [1.10.0] - 2026-12-28
 
-Crona v1.10.0-beta.11 adds configurable TUI calendars and Day Alignment across Summary, Calendar, and Review. The local IPC protocol moves to `2.0`.
+Crona 1.10.0 reshapes the terminal experience around a clear set of workspaces, strengthens daily planning and review, and adds faster ways to record work. It also brings configurable calendar metrics, Day Alignment, and a protocol 2.0 contract for clients.
 
-### Calendar preferences
+# A clearer workspace for daily work
 
-- Settings → Calendar now includes **Calendar Metric** (Focus Score or Working Time) and an independent **Calendar Heatmap** toggle.
-- The preferences apply to Today’s month and week calendars, the compact week row, and the Summary Calendar opened with `C`.
-- Preferences persist between launches. The defaults remain Focus Score with heatmap shading disabled.
+The TUI now uses numbered Today, Issues, Insights, Log, and System tabs, with shared date navigation and consistent dialogs. Today brings tasks, habits, the day summary, and calendar together. Issues, Habits, and Momentum provide focused browsing, while Review combines work, focus, plan, wellbeing, and momentum trends. Layouts adapt to narrow and short terminals, and selection previews keep useful context visible while browsing.
 
-### Working-time labels and heatmaps
+Today’s summary brings focus, accountability, habits, momentum, and wellbeing into one view. It explains plan penalties and lets you inspect the issues behind them. Work breakdowns can be grouped by repository, stream, issue, tag, or segment. Review adds comparisons between time windows, clearer plan outcomes, and away-day context.
 
-- Working Time shows total tracked work for each day in hour/minute form, such as `0h27m` or `2h37m`. Narrow layouts shorten labels to keep the calendar within the terminal width.
-- Working-time shading progresses from dark green at zero hours to brighter green at eight hours. Above eight hours, it switches to yellow and gradually moves toward red at 24 hours; values beyond 24 hours remain red.
-- Focus Score shading uses the daily 0–100 score, from red through yellow to green.
-- Away markers and selected/today borders remain visible. Future days and days without loaded metric data are not heat-shaded.
+# Planning and capturing work
 
-### Day Alignment
+Bulk issue capture is available with `I` in the TUI and `crona issue add` in the CLI. Enter `- ` lines, add optional repository and stream targets, tags, estimates, and dates, then review the proposals before importing. Untargeted issues go to the built-in Inbox, where they can be moved into a regular stream.
 
-- Alignment combines plan alignment and work-window rhythm with equal weighting. Plan compares recorded work with the day's retained commitments; Rhythm compares it with the configured Start of Day and End of Day window.
-- Break recording is not required or inferred. Only ended work sessions count, and the current day is marked as in progress.
-- Overlapping, located work intervals count once. The summary shows separate Alignment, Plan, and Rhythm gauges and explains when overlap was deduplicated.
-- Calendar Metric now offers **Day Alignment** or **Working Time**; the independent Calendar Heatmap setting remains available.
-- Missing components remain distinct from measured zero. Away and future dates are excluded from averages, and Review charts leave gaps when scores are unavailable.
-- Historical results use current boundary settings and timezone. See the [Day Alignment calculation guide](api/day-alignment-calculation.md) for exact inputs, formulas, and aggregation rules.
+Issues and habits support tags. Manage tags from the TUI or CLI, filter lists with `+tag`, and review time summaries by tag. Unfinished work carries forward to the next day, and issues can be carried manually. The daily plan and delay penalty account for deleted issues correctly, including issues deleted before this release.
 
-### Protocol compatibility
+Quick timers support stopwatch, countdown, and Pomodoro sessions without first choosing an issue. At the end of a session, attach the work to an existing issue, create one, or keep it as an unplanned issue. Existing sessions can be edited or deleted when session history management is enabled, subject to the configured edit window.
 
-- Protocol `2.0` adds `calendarHeatmap` and `calendarMetric` settings, plus nullable `dashboard.day_alignment` and `dashboard.day_alignment_range` results with explicit availability and component metrics.
-- The TUI calls the protocol 2.0 methods directly. Legacy Focus Score endpoints remain separate and are not used as a fallback.
+# Calendars and Day Alignment
+
+Calendar settings let you choose Focus Score, Working Time, or Day Alignment as the metric, with heatmap shading controlled independently. Working Time uses hour and minute labels. Day Alignment combines plan alignment with work-window rhythm using the configured Start of Day and End of Day boundaries. Its summary separates the overall score from the Plan and Rhythm components, handles overlapping work intervals once, and preserves unavailable data as distinct from a measured zero. Away and future dates are excluded from averages.
+
+# Momentum, habits, and check-ins
+
+Momentum has clearer bucket contributors, daily charts, and away-day context. Its wizard makes it easier to choose what counts and set a goal. Habit cadence and targets are easier to configure, and daily habit durations use consistent limits.
+
+Check-ins have a dedicated history in Log, with search, details, editing, and confirmed deletion. Saving or changing a check-in refreshes Today promptly. Sleep and screen-time targets help interpret wellbeing summaries.
+
+# Installation and compatibility
+
+Crona adds Nix packages for Linux and Apple silicon Macs, including a package for the latest development build. Homebrew and Scoop retain their existing install paths, and `go install crona.work/...@latest` installs the stable release. The repository now lives at [crona-app/crona](https://github.com/crona-app/crona).
+
+The local IPC protocol is `2.0`. It includes calendar metric and heatmap settings and Day Alignment endpoints with explicit availability and component metrics. Clients should check the daemon protocol version before using these capabilities. Existing databases migrate automatically when a release requires new storage fields.
+
+# Additional improvements
+
+Duration inputs now show their interpreted value and enforce limits in both clients and the daemon. Repo and stream pickers are searchable and make creation of new names explicit. Onboarding, report exports, focus recovery, dialog validation, and error messages have also been refined across the TUI and CLI.
 
 ## [1.10.0-beta.10] - 2026-11-26
 
