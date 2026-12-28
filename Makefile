@@ -15,7 +15,7 @@ CLI_BINARY := $(PROJECT_NAME)$(BIN_SUFFIX)
 DAEMON_BINARY := $(PROJECT_NAME)-daemon$(BIN_SUFFIX)
 TUI_BINARY := $(PROJECT_NAME)-tui$(BIN_SUFFIX)
 
-.PHONY: help meta build test test-unit test-e2e test-coverage test-shared test-daemon test-tui test-cli fmt vet lint ci release-check install-lint install-fmt run-daemon run-tui install-daemon install-tui install-cli seed-dev clear-dev release brew-test brew-generate brew-clean brew-upgrade-test scoop-manifest scoop-manifest-stable scoop-manifest-beta scoop-manifest-clean nix-vendor-hash
+.PHONY: help meta build test test-unit test-e2e test-coverage test-shared test-daemon test-tui test-cli fmt vet lint ci release-check install-lint install-fmt run-daemon run-tui install-daemon install-tui install-cli seed-dev clear-dev screenshots release brew-test brew-generate brew-clean brew-upgrade-test scoop-manifest scoop-manifest-stable scoop-manifest-beta scoop-manifest-clean nix-vendor-hash
 
 help:
 	@printf "%s %s\n" "$(PROJECT_NAME)" "$(PROJECT_VERSION)"
@@ -143,6 +143,9 @@ seed-dev:
 
 clear-dev:
 	sh ./scripts/dev_clear.sh
+
+screenshots:
+	sh ./scripts/screenshots/capture.sh
 
 release:
 	@if [ -z "$(VERSION)" ]; then echo "VERSION is required, e.g. make release VERSION=v1.0.0"; exit 1; fi
