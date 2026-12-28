@@ -156,13 +156,16 @@ def render(src, dst, cols, rows, title):
         for x in range(width):
             t = (x / width + y / height) / 2
             px[x, y] = (int(14 + 40 * t), int(56 + 60 * t), int(104 + 70 * t))
-    img = Image.new("RGB", (width, height), (255, 255, 255))
-    mask = Image.new("L", (width, height), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, width - 1, height - 1], radius=36, fill=255)
-    img.paste(backdrop, (0, 0), mask)
+    # Outer corners stay transparent so no background colour shows past the rounding.
+    outer_mask = Image.new("L", (width, height), 0)
+    ImageDraw.Draw(outer_mask).rounded_rectangle([0, 0, width - 1, height - 1], radius=36, fill=255)
+    img = backdrop.convert("RGBA")
+    img.putalpha(outer_mask)
 
     win_w, win_h = width - pad * 2, height - pad * 2
     win = Image.new("RGB", (win_w, win_h), DEFAULT_BG)
+    win_mask = Image.new("L", (win_w, win_h), 0)
+    ImageDraw.Draw(win_mask).rounded_rectangle([0, 0, win_w - 1, win_h - 1], radius=16, fill=255)
     wd = ImageDraw.Draw(win)
     wd.rectangle([0, 0, win_w, bar], fill=BAR_BG)
     for i, col in enumerate([(255, 95, 87), (254, 188, 46), (40, 200, 64)]):
@@ -193,7 +196,9 @@ def render(src, dst, cols, rows, title):
                     wd.text((x, y + 2), c, font=font, fill=fg)
                 x += cw
 
-    img.paste(win, (pad, pad))
+    win_rgba = win.convert("RGBA")
+    win_rgba.putalpha(win_mask)
+    img.alpha_composite(win_rgba, (pad, pad))
     img.save(dst, optimize=True)
     print(f"{dst} {img.size}")
 
